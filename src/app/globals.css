@@ -1326,9 +1326,9 @@ input:focus-visible {
   color: var(--texte);
 }
 
-/* Étiquette « bleu contour » (ex. maintenance en cours) : fond blanc, filet et texte bleus. */
+/* Étiquette « bleu clair » (en stock, maintenance en cours) : fond bleu Almaviva éclairci, filet et texte bleus. */
 .am-etiquette-bleu-contour {
-  background: var(--surface);
+  background: color-mix(in srgb, var(--bleu-almaviva) 14%, var(--surface));
   color: var(--bleu-almaviva);
   outline: var(--trait-filet) solid var(--bleu-almaviva);
   outline-offset: -1px;

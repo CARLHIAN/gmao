@@ -14,9 +14,10 @@ export const LIBELLES_ETAT: Record<Etat, string> = {
  * Ton de l'étiquette d'état, constant dans toute l'application (règle de la charte) :
  * bleu = en service, orange = à traiter, neutre = hors circuit.
  */
-export const TON_ETAT: Record<Etat, "bleu" | "orange" | "neutre"> = {
+/** Bleu plein = en service, bleu contour = disponible en stock, orange = à traiter, neutre = réformé. */
+export const TON_ETAT: Record<Etat, "bleu" | "bleu-contour" | "orange" | "neutre"> = {
   actif: "bleu",
-  en_stock: "neutre",
+  en_stock: "bleu-contour",
   en_panne: "orange",
   en_maintenance: "orange",
   reforme: "neutre",
