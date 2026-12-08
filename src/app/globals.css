@@ -1285,13 +1285,6 @@ input:focus-visible {
   letter-spacing: 0.1em;
 }
 
-[data-visuel="nouveau"] .infos-groupe-titre::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: color-mix(in srgb, var(--sur-action) 35%, transparent);
-}
-
 [data-visuel="nouveau"] .infos-liste {
   display: block;
   margin: 0;
