@@ -49,6 +49,13 @@ function sansPrefixe(message: string): string {
   return message.replace(/^Refusé \([A-Z0-9]+\) : /, "");
 }
 
+/** « mardi 08/12/2026 » : permet à Claude de convertir « jusqu'à vendredi » en date sans se tromper. */
+function dateDuJour(): string {
+  const auj = aujourdhuiParis();
+  const jour = new Intl.DateTimeFormat("fr-FR", { weekday: "long", timeZone: "UTC" }).format(new Date(`${auj}T12:00:00Z`));
+  return `${jour} ${formatDate(auj)}`;
+}
+
 // ---------- equipements ----------
 
 export async function outilEquipements(p: { type?: string; etablissement?: string; etat?: string }): Promise<string> {
@@ -77,7 +84,7 @@ export async function outilEquipements(p: { type?: string; etablissement?: strin
   }
 
   const lignes = await listerEquipements({ type, etablissement, etat });
-  const titre = `${lignes.length} équipement(s)${criteres.length ? ` (${criteres.join(", ")})` : ""}${etat ? "" : ", réformés exclus"}.`;
+  const titre = `Au ${dateDuJour()} : ${lignes.length} équipement(s)${criteres.length ? ` (${criteres.join(", ")})` : ""}${etat ? "" : ", réformés exclus"}.`;
   if (lignes.length === 0) return titre;
 
   const aujourdhui = aujourdhuiParis();
@@ -141,7 +148,7 @@ export async function outilMaintenancesAVenir(p: { jours?: number; etablissement
 
   const ligne = (l: LigneEquipement, quand: string) => `- ${l.numero_inventaire} · ${l.type} ${l.marque} ${l.modele} · ${l.etablissement} · ${LIBELLES_ETAT[l.etat]} · ${quand}`;
   return [
-    `Maintenances${portee} au ${formatDate(aujourdhui)}, sur les ${jours} prochains jours.`,
+    `Maintenances${portee} au ${dateDuJour()}, sur les ${jours} prochains jours.`,
     "",
     `En retard (${en_retard.length}) :`,
     ...(en_retard.length ? en_retard.map((l) => ligne(l, `prévue le ${l.maintenance.depassee ? formatDate(l.maintenance.depuis) : "?"}, non faite`)) : ["- aucune"]),
