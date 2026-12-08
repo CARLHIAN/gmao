@@ -129,7 +129,7 @@ function Section({
         <p className="texte-discret">{vide}</p>
       ) : (
         <div className="tableau-defilant">
-          <table className="tableau">
+          <table className="tableau tableau-liste">
             <thead>
               <tr>
                 <th scope="col">N° d&apos;inventaire</th>
@@ -148,7 +148,7 @@ function Section({
                       {l.numero_inventaire}
                     </Link>
                   </td>
-                  <td>
+                  <td className="col-libre">
                     {l.libelle}
                     <span className="texte-discret ligne-sous">{l.type}</span>
                   </td>
@@ -159,7 +159,7 @@ function Section({
                   <td>
                     <EtiquetteEtat etat={l.etat} />
                   </td>
-                  <td>{echeance(l)}</td>
+                  <td className="col-libre">{echeance(l)}</td>
                 </tr>
               ))}
             </tbody>

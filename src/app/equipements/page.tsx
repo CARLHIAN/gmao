@@ -118,7 +118,7 @@ async function Liste({ searchParams }: { searchParams: PageProps<"/equipements">
         <p>Aucun équipement ne correspond à ces filtres.</p>
       ) : (
         <div className="tableau-defilant">
-          <table className="tableau">
+          <table className="tableau tableau-liste">
             <thead>
               <tr>
                 <th scope="col">N° d&apos;inventaire</th>
@@ -149,7 +149,7 @@ async function Liste({ searchParams }: { searchParams: PageProps<"/equipements">
                           {l.numero_inventaire}
                         </Link>
                       </td>
-                      <td>
+                      <td className="col-libre">
                         {l.libelle}
                         <span className="texte-discret ligne-sous">{l.type}</span>
                       </td>
@@ -160,7 +160,7 @@ async function Liste({ searchParams }: { searchParams: PageProps<"/equipements">
                       <td>
                         <EtiquetteEtat etat={l.etat} />
                       </td>
-                      <td>
+                      <td className="col-libre">
                         <TextePret pret={l.pret} />
                       </td>
                       <td>

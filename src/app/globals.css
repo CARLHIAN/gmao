@@ -780,7 +780,7 @@ input:focus-visible {
 
 .tdb-etabs {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
   gap: var(--espace-4);
   margin-bottom: var(--espace-4);
 }
@@ -835,19 +835,20 @@ input:focus-visible {
 }
 
 .tdb-chiffre {
-  padding: var(--espace-3) var(--espace-2) var(--espace-3) var(--espace-4);
+  padding: var(--espace-3) var(--espace-2);
   border-left: var(--trait-filet) solid var(--filet);
+  text-align: center;
 }
 
 .tdb-chiffre:first-child {
   border-left: none;
-  padding-left: var(--espace-6);
 }
 
 .tdb-chiffre dt {
   font: var(--text-legende);
   font-size: 12px;
   color: var(--texte-secondaire);
+  white-space: nowrap;
 }
 
 .tdb-chiffre dd {
@@ -1030,12 +1031,19 @@ input:focus-visible {
   letter-spacing: 0.06em;
   padding: var(--espace-3) var(--espace-4);
   border-bottom: none;
-  vertical-align: bottom;
+  vertical-align: middle;
+  white-space: nowrap;
 }
 
 [data-visuel="nouveau"] .tableau td {
   padding: var(--espace-3) var(--espace-4);
   vertical-align: top;
+}
+
+/* Listes : les valeurs courtes (numéro, marque, état, date) restent sur une ligne ;
+   seules les colonnes de texte libre passent à la ligne si la place manque. */
+[data-visuel="nouveau"] .tableau-liste td:not(.col-libre) {
+  white-space: nowrap;
 }
 
 /* Une ligne sur deux très légèrement teintée, et survol plus marqué. */
