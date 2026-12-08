@@ -501,6 +501,16 @@ input:focus-visible {
   margin: var(--espace-1) 0 0;
 }
 
+/* Visuel classique : les groupes de l'onglet Général s'effacent, les champs restent dans une seule grille. */
+.infos-groupe,
+.infos-liste {
+  display: contents;
+}
+
+.infos-groupe-titre {
+  display: none;
+}
+
 /* ---------- Actions de la fiche ---------- */
 .panneau-actions {
   margin-bottom: var(--espace-6);
@@ -1223,5 +1233,85 @@ input:focus-visible {
 }
 
 [data-visuel="nouveau"] .tableau-maintenances .echeance-texte:not(.texte-alerte) {
+  color: var(--texte);
+}
+
+/* Onglet Général de la fiche : un bloc titré par groupe, une ligne « libellé | valeur » par champ. */
+[data-visuel="nouveau"] .infos-groupes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--espace-4);
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+/* Identification à gauche sur toute la hauteur ; Rattachement, Situation, Maintenance et Notes empilés à droite. */
+[data-visuel="nouveau"] .infos-groupe:first-child {
+  grid-row: span 4;
+}
+
+@media (max-width: 900px) {
+  [data-visuel="nouveau"] .infos-groupes {
+    grid-template-columns: 1fr;
+  }
+
+  [data-visuel="nouveau"] .infos-groupe:first-child {
+    grid-row: auto;
+  }
+}
+
+[data-visuel="nouveau"] .infos-groupe {
+  display: block;
+  background: var(--surface);
+  border: var(--trait-filet) solid var(--filet);
+  border-top: 4px solid var(--bleu-almaviva);
+}
+
+[data-visuel="nouveau"] .infos-groupe-titre {
+  display: block;
+  margin: 0;
+  padding: var(--espace-3) var(--espace-4);
+  font: var(--text-sous-titre);
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: var(--trait-filet) solid var(--filet);
+}
+
+[data-visuel="nouveau"] .infos-liste {
+  display: block;
+  margin: 0;
+}
+
+[data-visuel="nouveau"] .info {
+  display: grid;
+  grid-template-columns: minmax(150px, 38%) 1fr;
+  align-items: center;
+  gap: var(--espace-4);
+  padding: var(--espace-3) var(--espace-4);
+  border-bottom: var(--trait-filet) solid var(--filet);
+}
+
+[data-visuel="nouveau"] .info:last-child {
+  border-bottom: none;
+}
+
+[data-visuel="nouveau"] .info:nth-child(even) {
+  background: color-mix(in srgb, var(--surface-grise) 40%, var(--surface));
+}
+
+[data-visuel="nouveau"] .info dt {
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--texte-secondaire);
+}
+
+[data-visuel="nouveau"] .info dd {
+  margin: 0;
+  font-weight: 500;
   color: var(--texte);
 }

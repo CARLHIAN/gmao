@@ -149,79 +149,71 @@ function Bandeaux({ fiche }: { fiche: Fiche }) {
   );
 }
 
+/**
+ * Onglet Général, en quatre groupes. Visuel classique : les groupes s'effacent (display: contents) et les champs
+ * forment une seule grille, comme avant. Nouveau visuel : un bloc titré par groupe, une ligne libellé / valeur par champ.
+ */
 function OngletGeneral({ fiche }: { fiche: Fiche }) {
+  const pret = fiche.pret
+    ? `Prêté à ${fiche.pret.destination}${fiche.pret.destination_service ? ` (${fiche.pret.destination_service})` : ""} jusqu'au ${formatDate(fiche.pret.retour_prevu)}`
+    : "Aucun";
   return (
-    <dl className="grille-infos">
-      <div>
-        <dt>Libellé</dt>
-        <dd>{fiche.libelle}</dd>
-      </div>
-      <div>
-        <dt>Type</dt>
-        <dd>
+    <div className="grille-infos infos-groupes">
+      <GroupeInfos titre="Identification">
+        <Info libelle="Libellé">{fiche.libelle}</Info>
+        <Info libelle="Type">
           {fiche.type}
           {fiche.categorie && <> · {fiche.categorie}</>}
-        </dd>
-      </div>
-      <div>
-        <dt>Marque et modèle</dt>
-        <dd>
+        </Info>
+        <Info libelle="Marque et modèle">
           {fiche.marque} {fiche.modele}
-        </dd>
-      </div>
-      <div>
-        <dt>N° d&apos;inventaire</dt>
-        <dd>{fiche.numero_inventaire}</dd>
-      </div>
-      <div>
-        <dt>N° de série</dt>
-        <dd>{fiche.numero_serie}</dd>
-      </div>
-      <div>
-        <dt>Établissement de rattachement</dt>
-        <dd>
+        </Info>
+        <Info libelle="N° d'inventaire">{fiche.numero_inventaire}</Info>
+        <Info libelle="N° de série">{fiche.numero_serie}</Info>
+        <Info libelle="Mise en service">{formatDate(fiche.mise_en_service)}</Info>
+      </GroupeInfos>
+      <GroupeInfos titre="Rattachement">
+        <Info libelle="Établissement">
           {fiche.etablissement} · {fiche.etablissement_nom}
-        </dd>
-      </div>
-      <div>
-        <dt>Localisation</dt>
-        <dd>{fiche.localisation ?? "—"}</dd>
-      </div>
-      <div>
-        <dt>État</dt>
-        <dd>
+        </Info>
+        <Info libelle="Localisation">{fiche.localisation ?? "—"}</Info>
+      </GroupeInfos>
+      <GroupeInfos titre="Situation">
+        <Info libelle="État">
           <EtiquetteEtat etat={fiche.etat} />
-        </dd>
-      </div>
-      <div>
-        <dt>Prêt en cours</dt>
-        <dd>
-          {fiche.pret
-            ? `Prêté à ${fiche.pret.destination}${fiche.pret.destination_service ? ` (${fiche.pret.destination_service})` : ""} jusqu'au ${formatDate(fiche.pret.retour_prevu)}`
-            : "Aucun"}
-        </dd>
-      </div>
-      <div>
-        <dt>Prochaine maintenance</dt>
-        <dd>
+        </Info>
+        <Info libelle="Prêt en cours">{pret}</Info>
+      </GroupeInfos>
+      <GroupeInfos titre="Maintenance">
+        <Info libelle="Prochaine maintenance">
           <TexteMaintenance eq={fiche} />
-        </dd>
-      </div>
-      <div>
-        <dt>Périodicité</dt>
-        <dd>{fiche.periodicite_jours ? `Tous les ${fiche.periodicite_jours} jours` : "—"}</dd>
-      </div>
-      <div>
-        <dt>Mise en service</dt>
-        <dd>{formatDate(fiche.mise_en_service)}</dd>
-      </div>
+        </Info>
+        <Info libelle="Périodicité">{fiche.periodicite_jours ? `Tous les ${fiche.periodicite_jours} jours` : "—"}</Info>
+      </GroupeInfos>
       {fiche.notes && (
-        <div>
-          <dt>Notes</dt>
-          <dd>{fiche.notes}</dd>
-        </div>
+        <GroupeInfos titre="Notes">
+          <Info libelle="Notes">{fiche.notes}</Info>
+        </GroupeInfos>
       )}
-    </dl>
+    </div>
+  );
+}
+
+function GroupeInfos({ titre, children }: { titre: string; children: React.ReactNode }) {
+  return (
+    <section className="infos-groupe" aria-label={titre}>
+      <h3 className="infos-groupe-titre">{titre}</h3>
+      <dl className="infos-liste">{children}</dl>
+    </section>
+  );
+}
+
+function Info({ libelle, children }: { libelle: string; children: React.ReactNode }) {
+  return (
+    <div className="info">
+      <dt>{libelle}</dt>
+      <dd>{children}</dd>
+    </div>
   );
 }
 
