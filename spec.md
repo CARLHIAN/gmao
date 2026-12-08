@@ -169,6 +169,18 @@ Chaque règle a au moins un test Vitest. Un refus renvoie un code (`R1`…) et u
 
 - *Étant donné* Julien FABRE (biomédical), *quand* il transfère un équipement, *alors* c'est refusé : « seule la coordination peut transférer ».
 
+**Changements d'état manuels** (décidé au lot 2)
+
+| Depuis | Vers (manuellement) |
+|---|---|
+| Actif | En panne, Réformé (et En stock par l'action « Remettre en stock », R11) |
+| En panne | Actif, Réformé |
+| En stock | Actif, Réformé |
+| En maintenance | aucun : on en sort par la clôture de la maintenance (R9) |
+| Réformé | aucun |
+
+On ne réforme pas un équipement prêté (enregistrer d'abord son retour). Un prêt ne change pas l'état : un équipement en stock prêté reste « En stock ».
+
 **R9 — Cycle de maintenance et état**
 - Démarrer une maintenance (`a_faire` → `en_cours`) passe l'équipement en `en_maintenance`.
 - Clore avec `conforme` : l'équipement passe `actif`. Si la maintenance est du type périodique de son type d'équipement, `prochaine_maintenance` = date de réalisation + périodicité.

@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { TexteMaintenance } from "@/components/Alertes";
 import { Etiquette, EtiquetteEtat } from "@/components/Etiquette";
-import { lireFiche, type Fiche } from "@/lib/donnees";
-import { formatDate } from "@/lib/metier/calculs";
+import { PanneauActions } from "@/components/PanneauActions";
+import { lireFiche, referentiels, type Fiche } from "@/lib/donnees";
+import { aujourdhuiParis, formatDate } from "@/lib/metier/calculs";
+import { transitionsManuelles } from "@/lib/metier/regles";
 import {
   LIBELLES_ACTION,
   LIBELLES_RESULTAT,
@@ -42,8 +44,10 @@ async function ContenuFiche({
   const [{ numero }, sp] = await Promise.all([params, searchParams]);
   if (!baseConfiguree()) return <p className="message-erreur">Base non configurée.</p>;
 
-  const fiche = await lireFiche(decodeURIComponent(numero));
+  const [fiche, { etablissements }] = await Promise.all([lireFiche(decodeURIComponent(numero)), referentiels()]);
   if (!fiche) notFound();
+  const aujourdhui = aujourdhuiParis();
+  const demain = new Date(Date.parse(`${aujourdhui}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
 
   const demande = Array.isArray(sp.onglet) ? sp.onglet[0] : sp.onglet;
   const onglet: Onglet = ONGLETS.some((o) => o.id === demande) ? (demande as Onglet) : "general";
@@ -75,6 +79,16 @@ async function ContenuFiche({
       </section>
 
       <Bandeaux fiche={fiche} />
+
+      <PanneauActions
+        numero={fiche.numero_inventaire}
+        etat={fiche.etat}
+        etablissement={fiche.etablissement}
+        pretOuvert={fiche.pret ? { destination: fiche.pret.destination } : null}
+        etablissements={etablissements.map((e) => ({ code: e.code, nom: e.nom }))}
+        transitions={transitionsManuelles(fiche.etat)}
+        demain={demain}
+      />
 
       <nav className="onglets" aria-label="Sections de la fiche">
         {ONGLETS.map((o) => (
