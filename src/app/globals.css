@@ -1175,3 +1175,25 @@ input:focus-visible {
 [data-visuel="nouveau"] .section-maintenances .tableau-defilant {
   border: none;
 }
+
+/* Séparateurs légers de lignes et de colonnes dans tous les tableaux du nouveau visuel. */
+[data-visuel="nouveau"] .tableau td {
+  border-bottom: var(--trait-filet) solid var(--filet);
+  border-right: var(--trait-filet) solid var(--filet);
+}
+
+[data-visuel="nouveau"] .tableau thead th {
+  border-right: var(--trait-filet) solid color-mix(in srgb, var(--sur-action) 30%, transparent);
+}
+
+[data-visuel="nouveau"] .tableau td:last-child,
+[data-visuel="nouveau"] .tableau thead th:last-child {
+  border-right: none;
+}
+
+/* Étiquettes d'état de même largeur (celle de « En maintenance »), texte centré : les états s'alignent en colonne. */
+[data-visuel="nouveau"] .etiquette-etat {
+  min-width: 11.5em;
+  white-space: nowrap;
+  text-align: center;
+}
