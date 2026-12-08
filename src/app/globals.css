@@ -512,3 +512,139 @@ input:focus-visible {
   font-weight: 400;
   color: var(--texte-secondaire);
 }
+
+/* ---------- Tableau de bord ---------- */
+.carte-lien {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+}
+
+.carte-lien:hover {
+  border-color: var(--action);
+}
+
+.carte-lien:focus-visible {
+  outline: var(--trait-cadre) solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Alerte non nulle : filet d'accent orange à gauche (l'orange reste un accent, jamais du texte). */
+.carte-alerte {
+  border-left: 4px solid var(--orange-almaviva);
+}
+
+.grille-favoris {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--espace-4);
+  margin-bottom: var(--espace-4);
+}
+
+.carte-etab-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--espace-2);
+  margin-bottom: var(--espace-3);
+}
+
+.carte-etab-titre {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.carte-etab-code {
+  font: var(--text-sous-titre);
+  color: var(--bleu-almaviva);
+}
+
+.carte-etab-nom {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--texte-secondaire);
+}
+
+.carte-etab-chiffres {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espace-3);
+  margin: 0;
+}
+
+.chiffre dt {
+  font-size: 13px;
+  color: var(--texte-secondaire);
+}
+
+.chiffre dd {
+  margin: 0;
+}
+
+.chiffre-valeur {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--bleu-almaviva);
+  text-decoration: none;
+}
+
+.chiffre-valeur.texte-alerte {
+  color: var(--erreur);
+}
+
+.chiffre-valeur:hover {
+  text-decoration: underline;
+}
+
+.form-etoile {
+  margin: 0;
+}
+
+.etoile {
+  background: none;
+  border: var(--trait-filet) solid transparent;
+  font-size: 22px;
+  line-height: 1;
+  padding: 4px 6px;
+  cursor: pointer;
+  color: var(--texte-secondaire);
+}
+
+.etoile-active {
+  color: var(--action);
+}
+
+.etoile:hover {
+  border-color: var(--filet);
+}
+
+.etoile:focus-visible {
+  outline: var(--trait-cadre) solid var(--focus);
+}
+
+.autres-etabs {
+  margin-bottom: var(--espace-8);
+}
+
+.autres-etabs ul {
+  list-style: none;
+  padding: 0;
+  margin: var(--espace-2) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2) var(--espace-6);
+}
+
+.autres-etabs li {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-1);
+}
+
+.filtre-alerte {
+  margin: 0;
+  align-self: end;
+  padding-bottom: 8px;
+}

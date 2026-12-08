@@ -39,3 +39,15 @@ export async function utilisateurCourant(): Promise<Utilisateur> {
   if (!choisi) throw new Error("Aucun utilisateur fictif en base : avez-vous exécuté le seed ?");
   return choisi;
 }
+
+/** Codes des établissements favoris d'un utilisateur. */
+export async function favorisDe(utilisateurId: string): Promise<string[]> {
+  const { data, error } = await db()
+    .from("favoris")
+    .select("etablissements(code)")
+    .eq("utilisateur_id", utilisateurId);
+  if (error) throw new Error(`Lecture des favoris impossible : ${error.message}`);
+  return (data as unknown as { etablissements: { code: string } | null }[])
+    .map((f) => f.etablissements?.code)
+    .filter((c): c is string => Boolean(c));
+}

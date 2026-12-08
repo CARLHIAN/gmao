@@ -1,5 +1,6 @@
 import "server-only";
 import { aujourdhuiParis, etatPret, maintenanceDepassee, type EtatPret, type MaintenanceDepassee } from "./metier/calculs";
+import { ALERTES, releveDeAlerte, type Alerte } from "./metier/tableau";
 import { ETATS, type Etat } from "./referentiels";
 import { db } from "./supabase";
 
@@ -31,6 +32,7 @@ export type Filtres = {
   etat?: Etat;
   q?: string;
   reformes?: boolean; // inclure les réformés (masqués par défaut)
+  alerte?: Alerte; // ouvert depuis une alerte du tableau de bord
 };
 
 export type PretOuvert = {
@@ -68,12 +70,14 @@ export function lireFiltres(sp: Record<string, string | string[] | undefined>): 
     return (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
   };
   const etat = un("etat");
+  const alerte = un("alerte");
   return {
     type: un("type"),
     etablissement: un("etablissement"),
     etat: etat && (ETATS as string[]).includes(etat) ? (etat as Etat) : undefined,
     q: un("q"),
     reformes: un("reformes") === "1",
+    alerte: alerte && (ALERTES as string[]).includes(alerte) ? (alerte as Alerte) : undefined,
   };
 }
 
@@ -170,7 +174,8 @@ export async function listerEquipements(f: Filtres): Promise<LigneEquipement[]> 
   const { data, error } = await requete;
   if (error) throw new Error(`Lecture des équipements impossible : ${error.message}`);
   const aujourdhui = aujourdhuiParis();
-  return (data as unknown as BrutListe[]).map((b) => versLigne(b, aujourdhui));
+  const lignes = (data as unknown as BrutListe[]).map((b) => versLigne(b, aujourdhui));
+  return f.alerte ? lignes.filter((l) => releveDeAlerte(l, f.alerte!, aujourdhui)) : lignes;
 }
 
 // ---------- Fiche ----------

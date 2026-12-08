@@ -4,6 +4,7 @@ import { TextePret, TexteMaintenance } from "@/components/Alertes";
 import { EtiquetteEtat } from "@/components/Etiquette";
 import { TitrePage } from "@/components/TitrePage";
 import { lireFiltres, listerEquipements, referentiels } from "@/lib/donnees";
+import { LIBELLES_ALERTE } from "@/lib/metier/tableau";
 import { ETATS, LIBELLES_ETAT } from "@/lib/referentiels";
 import { baseConfiguree } from "@/lib/supabase";
 
@@ -23,7 +24,7 @@ async function Liste({ searchParams }: { searchParams: PageProps<"/equipements">
   if (!baseConfiguree()) return <p className="message-erreur">Base non configurée.</p>;
 
   const [{ etablissements, types }, lignes] = await Promise.all([referentiels(), listerEquipements(filtres)]);
-  const filtreActif = Boolean(filtres.type || filtres.etablissement || filtres.etat || filtres.q || filtres.reformes);
+  const filtreActif = Boolean(filtres.type || filtres.etablissement || filtres.etat || filtres.q || filtres.reformes || filtres.alerte);
 
   return (
     <>
@@ -83,6 +84,12 @@ async function Liste({ searchParams }: { searchParams: PageProps<"/equipements">
             ))}
           </select>
         </div>
+        {filtres.alerte && (
+          <p className="filtre-alerte">
+            <input type="hidden" name="alerte" value={filtres.alerte} />
+            Alerte : <strong>{LIBELLES_ALERTE[filtres.alerte]}</strong>
+          </p>
+        )}
         <label className="case" htmlFor="f-reformes">
           <input id="f-reformes" type="checkbox" name="reformes" value="1" defaultChecked={filtres.reformes} />
           Inclure les réformés
