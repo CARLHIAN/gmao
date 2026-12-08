@@ -42,10 +42,13 @@ join etablissements e on e.code = f.code;
 -- ---------- Équipements ----------
 -- pm = prochaine maintenance, en jours par rapport à aujourd'hui (négatif = dépassée)
 -- depuis = depuis combien de jours l'équipement est dans son état actuel
-create temporary table seed_eq (
+-- Table de travail ordinaire (pas temporaire : l'éditeur SQL de Supabase valide instruction par instruction).
+-- Elle est supprimée juste après l'insertion des équipements.
+drop table if exists seed_eq;
+create table seed_eq (
   inv text, libelle text, type text, categorie text, marque text, modele text, serie text,
   etab text, localisation text, etat text, depuis int, pm int, mes int
-) on commit drop;
+);
 
 insert into seed_eq values
   -- HPMB · Beauregard
@@ -101,6 +104,8 @@ select s.inv, s.libelle, t.id, s.categorie, s.marque, s.modele, s.serie,
 from seed_eq s
 join types_equipement t on t.nom = s.type
 join etablissements e on e.code = s.etab;
+
+drop table seed_eq;
 
 -- ---------- Maintenances ----------
 -- Historique : deux maintenances périodiques faites et conformes (une et deux périodes avant la prochaine).
