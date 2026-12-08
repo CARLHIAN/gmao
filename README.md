@@ -2,6 +2,7 @@
 
 Projet 5 du Grand atelier Logimed : savoir où est chaque équipement biomédical, dans quel état, quand passe sa prochaine maintenance, et le prêter ou le transférer sans erreur. **Toutes les données sont fictives.**
 
+- En production : https://gmao-eta.vercel.app
 - Pourquoi : [intent.md](intent.md)
 - Quoi et comment : [spec.md](spec.md)
 
