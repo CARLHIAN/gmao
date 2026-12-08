@@ -42,15 +42,13 @@ join etablissements e on e.code = f.code;
 -- ---------- Équipements ----------
 -- pm = prochaine maintenance, en jours par rapport à aujourd'hui (négatif = dépassée)
 -- depuis = depuis combien de jours l'équipement est dans son état actuel
--- Table de travail ordinaire (pas temporaire : l'éditeur SQL de Supabase valide instruction par instruction).
--- Elle est supprimée juste après l'insertion des équipements.
-drop table if exists seed_eq;
-create table seed_eq (
-  inv text, libelle text, type text, categorie text, marque text, modele text, serie text,
-  etab text, localisation text, etat text, depuis int, pm int, mes int
-);
-
-insert into seed_eq values
+-- Une seule instruction : les valeurs sont lues directement, sans table de travail.
+insert into equipements (numero_inventaire, libelle, type_id, categorie, marque, modele, numero_serie,
+  etablissement_id, localisation, etat, etat_depuis, mise_en_service, prochaine_maintenance)
+select s.inv, s.libelle, t.id, s.categorie, s.marque, s.modele, s.serie,
+  e.id, s.localisation, s.etat, now() - make_interval(days => s.depuis),
+  current_date - s.mes, current_date + s.pm
+from (values
   -- HPMB · Beauregard
   ('HPMB-0101','Gastroscope diagnostique','Endoscope','Gastroscope','Olympus','GIF-H190','4810231','HPMB','Bloc B3 – Endoscopie','actif',200,40,900),
   ('HPMB-0102','Coloscope','Endoscope','Coloscope','Olympus','CF-HQ190L','4810232','HPMB','Bloc B3 – Endoscopie','actif',200,25,850),
@@ -94,18 +92,10 @@ insert into seed_eq values
   ('CLNP-0405','Cystoscope','Endoscope','Cystoscope','Olympus','CYF-VH','4840405','CLNP','Urologie','actif',130,9,700),
   ('CLNP-0406','Échographe','Échographe',null,'Samsung Medison','RS85','5550401','CLNP','Imagerie','actif',300,7,800),
   ('CLNP-0407','Moniteur multiparamétrique','Moniteur',null,'Mindray','BeneVision N12','5550402','CLNP','Ambulatoire','en_panne',20,180,600),
-  ('CLNP-0408','Bistouri électrique','Bistouri électrique',null,'Erbe','VIO 300 D','5550403','CLNP','Bloc opératoire','actif',300,210,1400);
-
-insert into equipements (numero_inventaire, libelle, type_id, categorie, marque, modele, numero_serie,
-  etablissement_id, localisation, etat, etat_depuis, mise_en_service, prochaine_maintenance)
-select s.inv, s.libelle, t.id, s.categorie, s.marque, s.modele, s.serie,
-  e.id, s.localisation, s.etat, now() - make_interval(days => s.depuis),
-  current_date - s.mes, current_date + s.pm
-from seed_eq s
+  ('CLNP-0408','Bistouri électrique','Bistouri électrique',null,'Erbe','VIO 300 D','5550403','CLNP','Bloc opératoire','actif',300,210,1400)
+) as s(inv, libelle, type, categorie, marque, modele, serie, etab, localisation, etat, depuis, pm, mes)
 join types_equipement t on t.nom = s.type
 join etablissements e on e.code = s.etab;
-
-drop table seed_eq;
 
 -- ---------- Maintenances ----------
 -- Historique : deux maintenances périodiques faites et conformes (une et deux périodes avant la prochaine).
