@@ -1266,18 +1266,30 @@ input:focus-visible {
   display: block;
   background: var(--surface);
   border: var(--trait-filet) solid var(--filet);
-  border-top: 4px solid var(--bleu-almaviva);
 }
 
+/* En-tête de bloc : bandeau bleu Almaviva, titre blanc en DIN, accent orange à gauche (orange jamais en texte). */
 [data-visuel="nouveau"] .infos-groupe-titre {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
   margin: 0;
   padding: var(--espace-3) var(--espace-4);
-  font: var(--text-sous-titre);
-  font-size: 15px;
+  background: var(--bleu-almaviva);
+  border-left: 6px solid var(--orange-almaviva);
+  color: var(--sur-action);
+  font-family: var(--font-din);
+  font-size: 16px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  border-bottom: var(--trait-filet) solid var(--filet);
+  letter-spacing: 0.1em;
+}
+
+[data-visuel="nouveau"] .infos-groupe-titre::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, var(--sur-action) 35%, transparent);
 }
 
 [data-visuel="nouveau"] .infos-liste {
@@ -1285,12 +1297,11 @@ input:focus-visible {
   margin: 0;
 }
 
+/* Ligne : colonne libellé sur fond gris, colonne valeur sur fond blanc. */
 [data-visuel="nouveau"] .info {
   display: grid;
-  grid-template-columns: minmax(150px, 38%) 1fr;
-  align-items: center;
-  gap: var(--espace-4);
-  padding: var(--espace-3) var(--espace-4);
+  grid-template-columns: minmax(170px, 36%) 1fr;
+  align-items: stretch;
   border-bottom: var(--trait-filet) solid var(--filet);
 }
 
@@ -1298,20 +1309,26 @@ input:focus-visible {
   border-bottom: none;
 }
 
-[data-visuel="nouveau"] .info:nth-child(even) {
-  background: color-mix(in srgb, var(--surface-grise) 40%, var(--surface));
+[data-visuel="nouveau"] .info dt,
+[data-visuel="nouveau"] .info dd {
+  display: flex;
+  align-items: center;
+  padding: var(--espace-3) var(--espace-4);
 }
 
 [data-visuel="nouveau"] .info dt {
-  font-family: inherit;
-  font-size: 13px;
-  letter-spacing: 0;
+  background: var(--surface-grise);
+  border-right: 3px solid var(--bleu-almaviva);
+  font-family: var(--font-din);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   text-transform: none;
-  color: var(--texte-secondaire);
+  color: var(--bleu-almaviva);
 }
 
 [data-visuel="nouveau"] .info dd {
   margin: 0;
-  font-weight: 500;
+  font-size: 15px;
   color: var(--texte);
 }
