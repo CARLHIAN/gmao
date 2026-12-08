@@ -1,10 +1,17 @@
 import "server-only";
 import { db } from "../supabase";
 import type { Etat } from "../referentiels";
-import { LIBELLES_ETAT } from "../referentiels";
+import { LIBELLES_ETAT, LIBELLES_RESULTAT, LIBELLES_TYPE_MAINTENANCE } from "../referentiels";
 import { aujourdhuiParis, formatDate } from "./calculs";
 import {
+  effetsCloture,
   verifierChangementEtat,
+  verifierClotureMaintenance,
+  verifierDemarrageMaintenance,
+  verifierOuvertureMaintenance,
+  type Periodicite,
+  type ResultatMaintenance,
+  type SituationMaintenance,
   verifierPret,
   verifierRemiseEnStock,
   verifierRetour,
@@ -70,7 +77,14 @@ export async function trouverEtablissement(saisie: string): Promise<Etablissemen
   );
 }
 
-type Chargement = { id: string; etablissement_id: string; situation: SituationEquipement; pret_id: string | null };
+type Chargement = {
+  id: string;
+  etablissement_id: string;
+  situation: SituationEquipement;
+  pret_id: string | null;
+  periodicite: Periodicite;
+  maintenances: SituationMaintenance[];
+};
 
 async function chargerSituation(numeroInventaire: string): Promise<Chargement | null> {
   const { data, error } = await db()
@@ -78,7 +92,8 @@ async function chargerSituation(numeroInventaire: string): Promise<Chargement | 
     .select(
       `id, numero_inventaire, etat, etat_depuis, prochaine_maintenance, etablissement_id,
        etablissements!equipements_etablissement_id_fkey(code),
-       maintenances(date_prevue, statut),
+       types_equipement(type_maintenance_periodique, periodicite_jours),
+       maintenances(id, type, date_prevue, statut),
        prets!prets_equipement_id_fkey(id, retour_prevu, retour_reel, destination:etablissements!prets_destination_id_fkey(code))`,
     )
     .eq("numero_inventaire", numeroInventaire.trim().toUpperCase())
@@ -93,7 +108,8 @@ async function chargerSituation(numeroInventaire: string): Promise<Chargement | 
     prochaine_maintenance: string | null;
     etablissement_id: string;
     etablissements: { code: string };
-    maintenances: { date_prevue: string; statut: string }[];
+    types_equipement: { type_maintenance_periodique: "controle_qualite" | "preventive" | null; periodicite_jours: number | null } | null;
+    maintenances: SituationMaintenance[];
     prets: { id: string; retour_prevu: string; retour_reel: string | null; destination: { code: string } | null }[];
   };
   const ouvert = b.prets.find((p) => p.retour_reel === null) ?? null;
@@ -101,6 +117,11 @@ async function chargerSituation(numeroInventaire: string): Promise<Chargement | 
     id: b.id,
     etablissement_id: b.etablissement_id,
     pret_id: ouvert?.id ?? null,
+    periodicite:
+      b.types_equipement?.type_maintenance_periodique && b.types_equipement.periodicite_jours
+        ? { type: b.types_equipement.type_maintenance_periodique, jours: b.types_equipement.periodicite_jours }
+        : null,
+    maintenances: b.maintenances,
     situation: {
       numero_inventaire: b.numero_inventaire,
       etat: b.etat,
@@ -252,3 +273,123 @@ export async function remettreEnStock(op: Operateur, numero: string): Promise<Re
   if (!v.ok) return depuisVerdict(v);
   return changerEtatEnBase(ch, op, "en_stock", "remise_en_stock", "Remis en stock disponible");
 }
+
+// ---------- Maintenances (R9) ----------
+
+export async function ouvrirMaintenance(
+  op: Operateur,
+  numero: string,
+  type: string,
+  datePrevue: string,
+  commentaire?: string,
+): Promise<Resultat> {
+  const ch = await chargerSituation(numero);
+  if (!ch) return introuvable(numero);
+  const v = verifierOuvertureMaintenance(op, ch.situation, { type, date_prevue: datePrevue }, aujourdhuiParis());
+  if (!v.ok) return depuisVerdict(v);
+
+  const { error } = await db().from("maintenances").insert({
+    equipement_id: ch.id,
+    type,
+    statut: "a_faire",
+    date_prevue: datePrevue,
+    commentaire: commentaire?.trim() || null,
+  });
+  if (error) return erreurTechnique("Ouverture de la maintenance", error.message);
+  const libelle = LIBELLES_TYPE_MAINTENANCE[type];
+  const trace = await tracer(ch.id, op, "maintenance_ouverte", `${libelle} prévue le ${formatDate(datePrevue)}`);
+  return {
+    ok: true,
+    message: `${libelle} de ${ch.situation.numero_inventaire} prévue le ${formatDate(datePrevue)}.${trace ? ` Attention, historique non enregistré : ${trace}` : ""}`,
+  };
+}
+
+async function chargerMaintenance(
+  numero: string,
+  maintenanceId: string,
+): Promise<{ erreur: Resultat } | { ch: Chargement; m: SituationMaintenance }> {
+  const ch = await chargerSituation(numero);
+  if (!ch) return { erreur: introuvable(numero) };
+  const m = ch.maintenances.find((x) => x.id === maintenanceId);
+  if (!m) return { erreur: { ok: false, code: "SAISIE", message: "Maintenance introuvable pour cet équipement." } };
+  return { ch, m };
+}
+
+export async function demarrerMaintenance(op: Operateur, numero: string, maintenanceId: string): Promise<Resultat> {
+  const r = await chargerMaintenance(numero, maintenanceId);
+  if ("erreur" in r) return r.erreur;
+  const { ch, m } = r;
+  const autreEnCours = ch.maintenances.some((x) => x.id !== m.id && x.statut === "en_cours");
+  const v = verifierDemarrageMaintenance(op, ch.situation, m, autreEnCours);
+  if (!v.ok) return depuisVerdict(v);
+
+  // Garde-fou contre deux démarrages simultanés : on ne passe en cours que si elle est encore à faire.
+  const { data, error } = await db()
+    .from("maintenances")
+    .update({ statut: "en_cours" })
+    .eq("id", m.id)
+    .eq("statut", "a_faire")
+    .select("id");
+  if (error) return erreurTechnique("Démarrage de la maintenance", error.message);
+  if (!data?.length) return { ok: false, code: "R9", message: "Refusé (R9) : cette maintenance vient d'être modifiée par ailleurs." };
+
+  const libelle = LIBELLES_TYPE_MAINTENANCE[m.type];
+  const e = await db().from("equipements").update({ etat: "en_maintenance", etat_depuis: new Date().toISOString() }).eq("id", ch.id);
+  if (e.error) return erreurTechnique("Passage en maintenance", e.error.message);
+  const trace = await tracer(ch.id, op, "etat", `${libelle} démarrée`, ch.situation.etat, "en_maintenance");
+  return {
+    ok: true,
+    message: `${libelle} de ${ch.situation.numero_inventaire} démarrée : ${LIBELLES_ETAT[ch.situation.etat]} → En maintenance.${trace ? ` Attention, historique non enregistré : ${trace}` : ""}`,
+  };
+}
+
+export async function cloreMaintenance(
+  op: Operateur,
+  numero: string,
+  maintenanceId: string,
+  resultat: string,
+  commentaire?: string,
+): Promise<Resultat> {
+  const r = await chargerMaintenance(numero, maintenanceId);
+  if ("erreur" in r) return r.erreur;
+  const { ch, m } = r;
+  const v = verifierClotureMaintenance(op, ch.situation, m, resultat);
+  if (!v.ok) return depuisVerdict(v);
+
+  const aujourdhui = aujourdhuiParis();
+  const effets = effetsCloture(m, resultat as ResultatMaintenance, aujourdhui, ch.periodicite);
+  const { data, error } = await db()
+    .from("maintenances")
+    .update({ statut: "faite", resultat, date_realisation: aujourdhui, ...(commentaire?.trim() ? { commentaire: commentaire.trim() } : {}) })
+    .eq("id", m.id)
+    .neq("statut", "faite")
+    .select("id");
+  if (error) return erreurTechnique("Clôture de la maintenance", error.message);
+  if (!data?.length) return { ok: false, code: "R9", message: "Refusé (R9) : cette maintenance vient d'être close par ailleurs." };
+
+  const changeEtat = effets.etat !== ch.situation.etat;
+  const maj: Record<string, string> = {};
+  if (changeEtat) Object.assign(maj, { etat: effets.etat, etat_depuis: new Date().toISOString() });
+  if (effets.prochaine_maintenance) maj.prochaine_maintenance = effets.prochaine_maintenance;
+  if (Object.keys(maj).length) {
+    const e = await db().from("equipements").update(maj).eq("id", ch.id);
+    if (e.error) return erreurTechnique("Mise à jour de l'équipement", e.error.message);
+  }
+
+  const libelle = LIBELLES_TYPE_MAINTENANCE[m.type];
+  const prochaine = effets.prochaine_maintenance ? ` Prochaine échéance : ${formatDate(effets.prochaine_maintenance)}.` : "";
+  const trace = await tracer(
+    ch.id,
+    op,
+    "maintenance_close",
+    `${libelle} : ${LIBELLES_RESULTAT[resultat].toLowerCase()}.${prochaine}`,
+    changeEtat ? ch.situation.etat : null,
+    changeEtat ? effets.etat : null,
+  );
+  const etat = changeEtat ? ` ${LIBELLES_ETAT[ch.situation.etat]} → ${LIBELLES_ETAT[effets.etat]}.` : "";
+  return {
+    ok: true,
+    message: `${libelle} de ${ch.situation.numero_inventaire} close (${LIBELLES_RESULTAT[resultat].toLowerCase()}).${etat}${prochaine}${trace ? ` Attention, historique non enregistré : ${trace}` : ""}`,
+  };
+}
+

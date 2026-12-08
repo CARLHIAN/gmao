@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aujourdhuiParis, echeancesMaintenance, etatPret, formatDate, joursEntre, maintenanceDepassee } from "./calculs";
+import { aujourdhuiParis, echeancesMaintenance, etatPret, prochaineEcheance, formatDate, joursEntre, maintenanceDepassee } from "./calculs";
 
 describe("aujourdhuiParis", () => {
   it("donne la date de Paris, pas celle d'UTC", () => {
@@ -84,6 +84,12 @@ describe("échéances de maintenance", () => {
     );
     expect(r.en_retard.map((e) => e.n)).toEqual(["b", "e"]);
     expect(r.a_venir.map((e) => e.n)).toEqual(["c", "a"]);
+  });
+
+  it("tient compte d'une maintenance planifiée avant l'échéance périodique", () => {
+    const e = { ...eq("a", "2027-03-01"), dates_maintenances_a_faire: ["2026-12-10"] };
+    expect(echeancesMaintenance([e], auj, 15).a_venir).toHaveLength(1);
+    expect(prochaineEcheance(e)).toBe("2026-12-10");
   });
 
   it("inclut le dernier jour du délai", () => {

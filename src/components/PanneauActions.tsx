@@ -3,6 +3,9 @@
 import { createContext, useContext, useState, useTransition } from "react";
 import {
   actionChangerEtat,
+  actionCloreMaintenance,
+  actionDemarrerMaintenance,
+  actionOuvrirMaintenance,
   actionPreter,
   actionRemettreEnStock,
   actionRetour,
@@ -10,7 +13,8 @@ import {
   type EtatFormulaire,
 } from "@/app/equipements/[numero]/actions";
 import type { Resultat } from "@/lib/metier/operations";
-import { LIBELLES_ETAT, type Etat } from "@/lib/referentiels";
+import { formatDate } from "@/lib/metier/calculs";
+import { LIBELLES_ETAT, LIBELLES_TYPE_MAINTENANCE, type Etat } from "@/lib/referentiels";
 
 type Etab = { code: string; nom: string };
 
@@ -22,6 +26,8 @@ export type ProprietesPanneau = {
   etablissements: Etab[];
   transitions: Etat[];
   demain: string;
+  aujourdhui: string;
+  maintenancesOuvertes: { id: string; type: string; statut: "a_faire" | "en_cours"; date_prevue: string }[];
 };
 
 /**
@@ -68,6 +74,83 @@ export function PanneauActions(p: ProprietesPanneau) {
               <input id="pret-service" name="service" type="text" className="am-champ-input" maxLength={80} />
             </div>
             <BoutonEnvoi libelle="Prêter" principal />
+          </BlocAction>
+        )}
+
+        {p.maintenancesOuvertes.map((m) =>
+          m.statut === "en_cours" ? (
+            <BlocAction
+              key={`clore-${m.id}`}
+              titre={`Clore : ${LIBELLES_TYPE_MAINTENANCE[m.type]} en cours`}
+              action={actionCloreMaintenance}
+              numero={p.numero}
+              cache={{ maintenance_id: m.id }}
+            >
+              <p className="texte-discret">
+                Conforme : l&apos;équipement redevient actif{m.type !== "curative" ? " et sa prochaine échéance est recalculée" : ""}. Non
+                conforme : il passe en panne.
+              </p>
+              <div className="am-champ">
+                <span className="am-champ-label">Résultat</span>
+                <label className="choix-radio">
+                  <input type="radio" name="resultat" value="conforme" required /> Conforme
+                </label>
+                <label className="choix-radio">
+                  <input type="radio" name="resultat" value="non_conforme" /> Non conforme
+                </label>
+              </div>
+              <div className="am-champ">
+                <label className="am-champ-label" htmlFor={`clore-com-${m.id}`}>
+                  Commentaire (facultatif)
+                </label>
+                <input id={`clore-com-${m.id}`} name="commentaire" type="text" className="am-champ-input" maxLength={200} />
+              </div>
+              <BoutonEnvoi libelle="Clore la maintenance" principal />
+            </BlocAction>
+          ) : (
+            <BlocAction
+              key={`demarrer-${m.id}`}
+              titre={`Démarrer : ${LIBELLES_TYPE_MAINTENANCE[m.type]} prévue le ${formatDate(m.date_prevue)}`}
+              action={actionDemarrerMaintenance}
+              numero={p.numero}
+              cache={{ maintenance_id: m.id }}
+            >
+              <p className="texte-discret">L&apos;équipement passe « En maintenance » jusqu&apos;à la clôture.</p>
+              <BoutonEnvoi libelle="Démarrer la maintenance" />
+            </BlocAction>
+          ),
+        )}
+
+        {p.etat !== "reforme" && (
+          <BlocAction titre="Nouvelle maintenance" action={actionOuvrirMaintenance} numero={p.numero}>
+            <div className="am-champ">
+              <label className="am-champ-label" htmlFor="maint-type">
+                Type
+              </label>
+              <select id="maint-type" name="type" className="am-champ-input" required defaultValue="">
+                <option value="" disabled>
+                  Choisir…
+                </option>
+                {Object.entries(LIBELLES_TYPE_MAINTENANCE).map(([v, l]) => (
+                  <option key={v} value={v}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="am-champ">
+              <label className="am-champ-label" htmlFor="maint-date">
+                Prévue le
+              </label>
+              <input id="maint-date" name="date_prevue" type="date" min={p.aujourdhui} defaultValue={p.aujourdhui} required className="am-champ-input" />
+            </div>
+            <div className="am-champ">
+              <label className="am-champ-label" htmlFor="maint-com">
+                Commentaire (facultatif)
+              </label>
+              <input id="maint-com" name="commentaire" type="text" className="am-champ-input" maxLength={200} />
+            </div>
+            <BoutonEnvoi libelle="Planifier" />
           </BlocAction>
         )}
 
@@ -129,11 +212,13 @@ function BlocAction({
   titre,
   action,
   numero,
+  cache = {},
   children,
 }: {
   titre: string;
   action: (etat: EtatFormulaire, f: FormData) => Promise<Resultat>;
   numero: string;
+  cache?: Record<string, string>;
   children: React.ReactNode;
 }) {
   const [refus, setRefus] = useState<string | null>(null);
@@ -162,6 +247,9 @@ function BlocAction({
         }}
       >
         <input type="hidden" name="numero" value={numero} />
+        {Object.entries(cache).map(([k, v]) => (
+          <input key={k} type="hidden" name={k} value={v} />
+        ))}
         <fieldset disabled={enCours}>{children}</fieldset>
         {refus && (
           <p role="alert" className="resultat resultat-refus">

@@ -50,7 +50,17 @@ export function ajouterJours(d: DateISO, jours: number): DateISO {
   return new Date(Date.parse(`${d}T12:00:00Z`) + jours * 86_400_000).toISOString().slice(0, 10);
 }
 
-type AvecEcheance = { prochaine_maintenance: DateISO | null; maintenance: MaintenanceDepassee };
+type AvecEcheance = {
+  prochaine_maintenance: DateISO | null;
+  dates_maintenances_a_faire?: DateISO[];
+  maintenance: MaintenanceDepassee;
+};
+
+/** Prochaine échéance : la plus proche entre l'échéance périodique et les maintenances planifiées à faire. */
+export function prochaineEcheance(e: Pick<AvecEcheance, "prochaine_maintenance" | "dates_maintenances_a_faire">): DateISO | null {
+  const dates = [e.prochaine_maintenance, ...(e.dates_maintenances_a_faire ?? [])].filter((d): d is DateISO => d !== null);
+  return dates.length ? dates.reduce((x, y) => (y < x ? y : x)) : null;
+}
 
 /**
  * Répartit des équipements entre maintenances en retard et maintenances à venir dans les `jours` prochains jours
@@ -66,14 +76,11 @@ export function echeancesMaintenance<T extends AvecEcheance>(
     .filter((e) => e.maintenance.depassee)
     .sort((a, b) => dateRetard(a).localeCompare(dateRetard(b)));
   const a_venir = equipements
-    .filter(
-      (e) =>
-        !e.maintenance.depassee &&
-        e.prochaine_maintenance !== null &&
-        e.prochaine_maintenance >= aujourdhui &&
-        e.prochaine_maintenance <= limite,
-    )
-    .sort((a, b) => a.prochaine_maintenance!.localeCompare(b.prochaine_maintenance!));
+    .filter((e) => {
+      const d = prochaineEcheance(e);
+      return !e.maintenance.depassee && d !== null && d >= aujourdhui && d <= limite;
+    })
+    .sort((a, b) => prochaineEcheance(a)!.localeCompare(prochaineEcheance(b)!));
   return { en_retard, a_venir };
 }
 

@@ -5,6 +5,9 @@ import { ETATS, type Etat } from "@/lib/referentiels";
 import {
   changerEtat,
   chargerOperateur,
+  cloreMaintenance,
+  demarrerMaintenance,
+  ouvrirMaintenance,
   enregistrerRetour,
   preter,
   remettreEnStock,
@@ -59,4 +62,18 @@ export async function actionChangerEtat(_: EtatFormulaire, f: FormData): Promise
 
 export async function actionRemettreEnStock(_: EtatFormulaire, f: FormData): Promise<Resultat> {
   return executer((op) => remettreEnStock(op, texte(f, "numero")));
+}
+
+export async function actionOuvrirMaintenance(_: EtatFormulaire, f: FormData): Promise<Resultat> {
+  return executer((op) => ouvrirMaintenance(op, texte(f, "numero"), texte(f, "type"), texte(f, "date_prevue"), texte(f, "commentaire")));
+}
+
+export async function actionDemarrerMaintenance(_: EtatFormulaire, f: FormData): Promise<Resultat> {
+  return executer((op) => demarrerMaintenance(op, texte(f, "numero"), texte(f, "maintenance_id")));
+}
+
+export async function actionCloreMaintenance(_: EtatFormulaire, f: FormData): Promise<Resultat> {
+  return executer((op) =>
+    cloreMaintenance(op, texte(f, "numero"), texte(f, "maintenance_id"), texte(f, "resultat"), texte(f, "commentaire")),
+  );
 }

@@ -186,6 +186,14 @@ On ne réforme pas un équipement prêté (enregistrer d'abord son retour). Un p
 - Clore avec `conforme` : l'équipement passe `actif`. Si la maintenance est du type périodique de son type d'équipement, `prochaine_maintenance` = date de réalisation + périodicité.
 - Clore avec `non_conforme` : l'équipement passe `en_panne`.
 - Une maintenance curative ne recalcule pas `prochaine_maintenance`.
+- Précisions décidées au lot 4 :
+  - On planifie une maintenance (statut `a_faire`) pour aujourd'hui ou plus tard, jamais dans le passé.
+  - Une seule maintenance `en_cours` à la fois par équipement.
+  - On ne démarre pas et on ne clôt pas la maintenance d'un équipement prêté : il faut d'abord enregistrer son retour.
+  - Un équipement réformé n'a plus de maintenance.
+  - La date de réalisation est celle du jour de la clôture.
+  - La prochaine échéance affichée est la plus proche entre `prochaine_maintenance` et les maintenances planifiées `a_faire`.
+- *Étant donné* un endoscope (contrôle qualité tous les 90 jours) dont le contrôle est en cours, *quand* on le clôt conforme le 08/12/2026, *alors* il redevient actif et sa prochaine échéance est le 08/03/2027.
 
 **R10 — Unicité**
 - Le numéro de série et le numéro d'inventaire sont uniques. Une création en doublon est refusée.

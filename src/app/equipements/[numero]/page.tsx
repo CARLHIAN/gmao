@@ -88,6 +88,11 @@ async function ContenuFiche({
         etablissements={etablissements.map((e) => ({ code: e.code, nom: e.nom }))}
         transitions={transitionsManuelles(fiche.etat)}
         demain={demain}
+        aujourdhui={aujourdhui}
+        maintenancesOuvertes={fiche.maintenances
+          .filter((m) => m.statut !== "faite")
+          .sort((a, b) => (a.statut === b.statut ? a.date_prevue.localeCompare(b.date_prevue) : a.statut === "en_cours" ? -1 : 1))
+          .map((m) => ({ id: m.id, type: m.type, statut: m.statut as "a_faire" | "en_cours", date_prevue: m.date_prevue }))}
       />
 
       <nav className="onglets" aria-label="Sections de la fiche">

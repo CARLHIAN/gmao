@@ -1,6 +1,6 @@
 import "server-only";
 import { referentiels, listerEquipements, type LigneEquipement } from "../donnees";
-import { aujourdhuiParis, echeancesMaintenance, formatDate } from "../metier/calculs";
+import { aujourdhuiParis, echeancesMaintenance, formatDate, prochaineEcheance } from "../metier/calculs";
 import { operateurMcp, preter, trouverEtablissement } from "../metier/operations";
 import { disponibilitePret, type SituationEquipement } from "../metier/regles";
 import { ETATS, LIBELLES_ETAT, type Etat } from "../referentiels";
@@ -147,6 +147,6 @@ export async function outilMaintenancesAVenir(p: { jours?: number; etablissement
     ...(en_retard.length ? en_retard.map((l) => ligne(l, `prévue le ${l.maintenance.depassee ? formatDate(l.maintenance.depuis) : "?"}, non faite`)) : ["- aucune"]),
     "",
     `À venir (${a_venir.length}) :`,
-    ...(a_venir.length ? a_venir.map((l) => ligne(l, `le ${formatDate(l.prochaine_maintenance!)}`)) : ["- aucune"]),
+    ...(a_venir.length ? a_venir.map((l) => ligne(l, `le ${formatDate(prochaineEcheance(l)!)}`)) : ["- aucune"]),
   ].join("\n");
 }

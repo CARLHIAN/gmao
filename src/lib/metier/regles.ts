@@ -5,7 +5,7 @@
 
 import type { Etat } from "../referentiels";
 import { LIBELLES_ETAT } from "../referentiels";
-import { formatDate, maintenanceDepassee, type DateISO } from "./calculs";
+import { ajouterJours, formatDate, maintenanceDepassee, type DateISO } from "./calculs";
 
 export type Role = "coordination" | "biomedical" | "resp_bloc" | "mcp";
 
@@ -25,7 +25,7 @@ export type SituationEquipement = {
   pret_ouvert: { destination: string; retour_prevu: DateISO } | null;
 };
 
-export type CodeRegle = "R1" | "R2" | "R5" | "R6" | "R7" | "R8" | "R11" | "ETAT" | "SAISIE";
+export type CodeRegle = "R1" | "R2" | "R5" | "R6" | "R7" | "R8" | "R9" | "R11" | "ETAT" | "SAISIE";
 
 export type Verdict = { ok: true } | { ok: false; code: CodeRegle; message: string };
 
@@ -37,7 +37,7 @@ function refus(code: CodeRegle, message: string): Verdict {
 
 // ---------- R8 : droits par rôle ----------
 
-export type Action = "pret" | "retour" | "transfert" | "etat" | "remise_en_stock" | "reforme";
+export type Action = "pret" | "retour" | "transfert" | "etat" | "remise_en_stock" | "reforme" | "maintenance";
 
 const DROITS: Record<Action, Role[]> = {
   pret: ["coordination", "biomedical", "mcp"],
@@ -46,6 +46,7 @@ const DROITS: Record<Action, Role[]> = {
   etat: ["coordination", "biomedical", "resp_bloc", "mcp"],
   remise_en_stock: ["coordination", "biomedical", "mcp"],
   reforme: ["coordination", "biomedical", "mcp"],
+  maintenance: ["coordination", "biomedical", "mcp"],
 };
 
 const LIBELLE_ACTION: Record<Action, string> = {
@@ -55,6 +56,7 @@ const LIBELLE_ACTION: Record<Action, string> = {
   etat: "changer l'état d'un équipement",
   remise_en_stock: "remettre un équipement en stock",
   reforme: "réformer un équipement",
+  maintenance: "gérer les maintenances",
 };
 
 const QUI_PEUT: Record<Action, string> = {
@@ -64,6 +66,7 @@ const QUI_PEUT: Record<Action, string> = {
   etat: "tous les rôles le peuvent",
   remise_en_stock: "seuls la coordination et les biomédicaux le peuvent",
   reforme: "seuls la coordination et les biomédicaux le peuvent",
+  maintenance: "seuls la coordination et les biomédicaux le peuvent",
 };
 
 export function verifierDroit(acteur: Acteur, action: Action, eq?: SituationEquipement): Verdict {
@@ -222,4 +225,102 @@ export function verifierRemiseEnStock(acteur: Acteur, eq: SituationEquipement): 
     return refus("R11", `${eq.numero_inventaire} est prêté à ${eq.pret_ouvert.destination} : enregistrez d'abord son retour.`);
   }
   return OK;
+}
+
+// ---------- Cycle de maintenance : R9, R8 ----------
+
+export type TypeMaintenance = "controle_qualite" | "preventive" | "curative";
+export type StatutMaintenance = "a_faire" | "en_cours" | "faite";
+export type ResultatMaintenance = "conforme" | "non_conforme";
+
+export type SituationMaintenance = {
+  id: string;
+  type: TypeMaintenance;
+  statut: StatutMaintenance;
+  date_prevue: DateISO;
+};
+
+export const TYPES_MAINTENANCE: TypeMaintenance[] = ["controle_qualite", "preventive", "curative"];
+
+/** Maintenance périodique propre au type d'équipement (ex. contrôle qualité tous les 90 jours pour un endoscope). */
+export type Periodicite = { type: "controle_qualite" | "preventive"; jours: number } | null;
+
+function refusHorsCircuit(eq: SituationEquipement): Verdict | null {
+  if (eq.etat === "reforme") return refus("R9", `${eq.numero_inventaire} est réformé : il n'a plus de maintenance.`);
+  return null;
+}
+
+export function verifierOuvertureMaintenance(
+  acteur: Acteur,
+  eq: SituationEquipement,
+  demande: { type: string; date_prevue: string },
+  aujourdhui: DateISO,
+): Verdict {
+  const droit = verifierDroit(acteur, "maintenance");
+  if (!droit.ok) return droit;
+  const hors = refusHorsCircuit(eq);
+  if (hors) return hors;
+  if (!(TYPES_MAINTENANCE as string[]).includes(demande.type)) return refus("SAISIE", "choisissez le type de maintenance.");
+  if (!DATE_VALIDE.test(demande.date_prevue) || Number.isNaN(Date.parse(demande.date_prevue))) {
+    return refus("SAISIE", "indiquez une date prévue valide.");
+  }
+  if (demande.date_prevue < aujourdhui) {
+    return refus("SAISIE", `la date prévue (${formatDate(demande.date_prevue)}) ne peut pas être passée.`);
+  }
+  return OK;
+}
+
+export function verifierDemarrageMaintenance(
+  acteur: Acteur,
+  eq: SituationEquipement,
+  m: SituationMaintenance,
+  autreEnCours: boolean,
+): Verdict {
+  const droit = verifierDroit(acteur, "maintenance");
+  if (!droit.ok) return droit;
+  const hors = refusHorsCircuit(eq);
+  if (hors) return hors;
+  if (m.statut !== "a_faire") {
+    return refus("R9", `cette maintenance est déjà ${m.statut === "en_cours" ? "en cours" : "faite"}.`);
+  }
+  if (autreEnCours) return refus("R9", `${eq.numero_inventaire} a déjà une maintenance en cours : clôturez-la d'abord.`);
+  if (eq.pret_ouvert) {
+    return refus("R9", `${eq.numero_inventaire} est prêté à ${eq.pret_ouvert.destination} : enregistrez d'abord son retour.`);
+  }
+  return OK;
+}
+
+export function verifierClotureMaintenance(
+  acteur: Acteur,
+  eq: SituationEquipement,
+  m: SituationMaintenance,
+  resultat: string,
+): Verdict {
+  const droit = verifierDroit(acteur, "maintenance");
+  if (!droit.ok) return droit;
+  const hors = refusHorsCircuit(eq);
+  if (hors) return hors;
+  if (m.statut === "faite") return refus("R9", "cette maintenance est déjà close.");
+  if (resultat !== "conforme" && resultat !== "non_conforme") return refus("SAISIE", "indiquez le résultat : conforme ou non conforme.");
+  if (eq.pret_ouvert) {
+    return refus("R9", `${eq.numero_inventaire} est prêté à ${eq.pret_ouvert.destination} : enregistrez d'abord son retour.`);
+  }
+  return OK;
+}
+
+/**
+ * R9 : effets de la clôture. Conforme → actif, et la prochaine échéance est recalculée si la maintenance
+ * est la maintenance périodique du type d'équipement. Non conforme → en panne. Une curative ne recalcule rien.
+ */
+export function effetsCloture(
+  m: SituationMaintenance,
+  resultat: ResultatMaintenance,
+  dateRealisation: DateISO,
+  periodicite: Periodicite,
+): { etat: Etat; prochaine_maintenance?: DateISO } {
+  if (resultat === "non_conforme") return { etat: "en_panne" };
+  if (periodicite && m.type === periodicite.type) {
+    return { etat: "actif", prochaine_maintenance: ajouterJours(dateRealisation, periodicite.jours) };
+  }
+  return { etat: "actif" };
 }

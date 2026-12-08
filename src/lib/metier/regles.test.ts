@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   disponibilitePret,
+  effetsCloture,
+  verifierClotureMaintenance,
+  verifierDemarrageMaintenance,
+  verifierOuvertureMaintenance,
+  type SituationMaintenance,
   verifierChangementEtat,
   verifierPret,
   verifierRemiseEnStock,
@@ -192,5 +197,58 @@ describe("disponibilité au prêt (utilisée par l'outil MCP « equipements »)"
     expect(message(disponibilitePret(endoscope({ etat: "en_panne", etat_depuis: "2026-12-02" }), AUJ))).toContain("en panne depuis le 02/12/2026");
     expect(code(disponibilitePret(endoscope({ pret_ouvert: { destination: "HPVY", retour_prevu: "2026-12-12" } }), AUJ))).toBe("R2");
     expect(code(disponibilitePret(endoscope({ prochaine_maintenance: "2026-12-01" }), AUJ))).toBe("R1");
+  });
+});
+
+describe("R9 — cycle de maintenance", () => {
+  const cq = (modif: Partial<SituationMaintenance> = {}): SituationMaintenance => ({
+    id: "m1",
+    type: "controle_qualite",
+    statut: "a_faire",
+    date_prevue: "2026-12-10",
+    ...modif,
+  });
+  const periodicite = { type: "controle_qualite" as const, jours: 90 };
+
+  it("étant donné un endoscope, quand on clôt son contrôle qualité conforme le 08/12/2026, alors il est actif et la prochaine échéance est le 08/03/2027", () => {
+    expect(effetsCloture(cq({ statut: "en_cours" }), "conforme", AUJ, periodicite)).toEqual({
+      etat: "actif",
+      prochaine_maintenance: "2027-03-08",
+    });
+  });
+  it("une clôture non conforme met l'équipement en panne sans recalculer l'échéance", () => {
+    expect(effetsCloture(cq(), "non_conforme", AUJ, periodicite)).toEqual({ etat: "en_panne" });
+  });
+  it("une curative ne recalcule pas l'échéance", () => {
+    expect(effetsCloture(cq({ type: "curative" }), "conforme", AUJ, periodicite)).toEqual({ etat: "actif" });
+  });
+  it("une préventive sur un type à contrôle qualité ne recalcule pas l'échéance", () => {
+    expect(effetsCloture(cq({ type: "preventive" }), "conforme", AUJ, periodicite)).toEqual({ etat: "actif" });
+  });
+
+  it("un responsable de bloc ne gère pas les maintenances (R8)", () => {
+    expect(code(verifierOuvertureMaintenance(respBlocHPMB, endoscope(), { type: "curative", date_prevue: AUJ }, AUJ))).toBe("R8");
+    expect(code(verifierDemarrageMaintenance(respBlocHPMB, endoscope(), cq(), false))).toBe("R8");
+  });
+  it("on ouvre une maintenance pour aujourd'hui ou plus tard, pas dans le passé", () => {
+    expect(code(verifierOuvertureMaintenance(biomedical, endoscope(), { type: "curative", date_prevue: AUJ }, AUJ))).toBe("OK");
+    expect(code(verifierOuvertureMaintenance(biomedical, endoscope(), { type: "curative", date_prevue: "2026-12-07" }, AUJ))).toBe("SAISIE");
+    expect(code(verifierOuvertureMaintenance(biomedical, endoscope(), { type: "autre", date_prevue: AUJ }, AUJ))).toBe("SAISIE");
+  });
+  it("un équipement réformé n'a plus de maintenance", () => {
+    expect(code(verifierOuvertureMaintenance(coordination, endoscope({ etat: "reforme" }), { type: "curative", date_prevue: AUJ }, AUJ))).toBe("R9");
+  });
+  it("on ne démarre ni une maintenance déjà en cours, ni une seconde en même temps, ni sur un équipement prêté", () => {
+    expect(code(verifierDemarrageMaintenance(biomedical, endoscope(), cq(), false))).toBe("OK");
+    expect(code(verifierDemarrageMaintenance(biomedical, endoscope(), cq({ statut: "en_cours" }), false))).toBe("R9");
+    expect(code(verifierDemarrageMaintenance(biomedical, endoscope(), cq(), true))).toBe("R9");
+    expect(
+      message(verifierDemarrageMaintenance(biomedical, endoscope({ pret_ouvert: { destination: "HPVY", retour_prevu: "2026-12-12" } }), cq(), false)),
+    ).toContain("enregistrez d'abord son retour");
+  });
+  it("on clôt une maintenance à faire ou en cours, avec un résultat, mais pas deux fois", () => {
+    expect(code(verifierClotureMaintenance(biomedical, endoscope(), cq(), "conforme"))).toBe("OK");
+    expect(code(verifierClotureMaintenance(biomedical, endoscope(), cq({ statut: "faite" }), "conforme"))).toBe("R9");
+    expect(code(verifierClotureMaintenance(biomedical, endoscope(), cq(), ""))).toBe("SAISIE");
   });
 });
