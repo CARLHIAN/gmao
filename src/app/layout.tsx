@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
 import { ChoixUtilisateur, ChoixVisuel } from "@/components/EnTete";
+import { NavIcone } from "@/components/NavIcone";
 import { NavLien } from "@/components/NavLien";
 import { SCRIPT_VISUEL } from "@/lib/visuel-commun";
 import "../styles/almaviva-tokens.css";
@@ -30,14 +31,27 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </div>
             <nav aria-label="Navigation principale">
               <p className="nav-groupe">Parc</p>
-              <NavLien href="/">Tableau de bord</NavLien>
-              <NavLien href="/equipements">Équipements</NavLien>
-              <NavLien href="/maintenances">Maintenances</NavLien>
+              <NavLien href="/">
+                <NavIcone nom="tableau" />
+                Tableau de bord
+              </NavLien>
+              <NavLien href="/equipements">
+                <NavIcone nom="equipements" />
+                Équipements
+              </NavLien>
+              <NavLien href="/maintenances">
+                <NavIcone nom="maintenances" />
+                Maintenances
+              </NavLien>
               <p className="nav-groupe">Aide</p>
               <NavLien href="/aide" exact>
+                <NavIcone nom="aide" />
                 Aide
               </NavLien>
-              <NavLien href="/aide/didacticiel">Didacticiel</NavLien>
+              <NavLien href="/aide/didacticiel">
+                <NavIcone nom="didacticiel" />
+                Didacticiel
+              </NavLien>
             </nav>
           </aside>
           <div className="principal">

@@ -88,6 +88,11 @@ input:focus-visible {
   font-weight: 700;
 }
 
+/* Pictogrammes du menu : nouveau visuel seulement. */
+.nav-icone {
+  display: none;
+}
+
 .nav-lien:focus-visible {
   outline-color: var(--blanc);
   outline-offset: -4px;
@@ -1595,4 +1600,74 @@ input:focus-visible {
 
 .aide-tableau td:first-child .am-etiquette + .am-etiquette {
   margin-left: var(--espace-1);
+}
+
+/* ---------- Menu de gauche, nouveau visuel ---------- */
+[data-visuel="nouveau"] .barre-laterale nav {
+  padding: var(--espace-2) var(--espace-3) var(--espace-6);
+}
+
+[data-visuel="nouveau"] .nav-groupe {
+  margin: var(--espace-6) var(--espace-2) var(--espace-3);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  opacity: 1;
+}
+
+/* Petit trait orange sous le titre de groupe (accent, jamais en texte). */
+[data-visuel="nouveau"] .nav-groupe::after {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 3px;
+  margin-top: var(--espace-2);
+  background: var(--orange-almaviva);
+}
+
+/* Filet de séparation entre deux groupes. */
+[data-visuel="nouveau"] .nav-lien + .nav-groupe {
+  margin-top: var(--espace-8);
+  padding-top: var(--espace-6);
+  border-top: var(--trait-filet) solid rgba(255, 255, 255, 0.2);
+}
+
+[data-visuel="nouveau"] .nav-lien {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  margin-bottom: 2px;
+  padding: var(--espace-3) var(--espace-3);
+  font-size: 15px;
+  border-left-width: 4px;
+}
+
+[data-visuel="nouveau"] .nav-icone {
+  display: block;
+  flex: none;
+  opacity: 0.9;
+}
+
+[data-visuel="nouveau"] .nav-lien:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Lien actif : aplat blanc, texte bleu, accent orange à gauche. */
+[data-visuel="nouveau"] .nav-lien-actif,
+[data-visuel="nouveau"] .nav-lien-actif:hover {
+  background: var(--blanc);
+  color: var(--bleu-almaviva);
+  border-left-color: var(--orange-almaviva);
+}
+
+[data-visuel="nouveau"] .nav-lien-actif .nav-icone {
+  opacity: 1;
+}
+
+[data-visuel="nouveau"] .nav-lien:focus-visible {
+  outline-offset: -3px;
+}
+
+[data-visuel="nouveau"] .nav-lien-actif:focus-visible {
+  outline-color: var(--bleu-almaviva);
 }
