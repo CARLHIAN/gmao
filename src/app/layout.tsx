@@ -33,6 +33,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <NavLien href="/">Tableau de bord</NavLien>
               <NavLien href="/equipements">Équipements</NavLien>
               <NavLien href="/maintenances">Maintenances</NavLien>
+              <p className="nav-groupe">Aide</p>
+              <NavLien href="/aide" exact>
+                Aide
+              </NavLien>
+              <NavLien href="/aide/didacticiel">Didacticiel</NavLien>
             </nav>
           </aside>
           <div className="principal">

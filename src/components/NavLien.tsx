@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
-function LienActif({ href, children }: { href: string; children: React.ReactNode }) {
+function LienActif({ href, exact, children }: { href: string; exact?: boolean; children: React.ReactNode }) {
   const chemin = usePathname();
-  const actif = href === "/" ? chemin === "/" : chemin.startsWith(href);
+  const actif = href === "/" || exact ? chemin === href : chemin.startsWith(href);
   return (
     <Link href={href} className={actif ? "nav-lien nav-lien-actif" : "nav-lien"} aria-current={actif ? "page" : undefined}>
       {children}
@@ -19,7 +19,7 @@ function LienActif({ href, children }: { href: string; children: React.ReactNode
  * L'URL n'est pas connue au pré-rendu des routes dynamiques : le lien non surligné sert de repli
  * dans le cadre statique, puis le surlignage apparaît dès que l'URL est connue.
  */
-export function NavLien({ href, children }: { href: string; children: React.ReactNode }) {
+export function NavLien({ href, exact, children }: { href: string; exact?: boolean; children: React.ReactNode }) {
   return (
     <Suspense
       fallback={
@@ -28,7 +28,9 @@ export function NavLien({ href, children }: { href: string; children: React.Reac
         </Link>
       }
     >
-      <LienActif href={href}>{children}</LienActif>
+      <LienActif href={href} exact={exact}>
+        {children}
+      </LienActif>
     </Suspense>
   );
 }

@@ -1352,3 +1352,247 @@ input:focus-visible {
   outline: var(--trait-filet) solid var(--filet);
   outline-offset: -1px;
 }
+
+/* ---------- Aide et didacticiel (les deux visuels) ---------- */
+.aide-encart {
+  background: var(--surface);
+  border: var(--trait-filet) solid var(--filet);
+  border-left: 4px solid var(--orange-almaviva);
+  padding: var(--espace-3) var(--espace-4);
+  margin-bottom: var(--espace-6);
+  max-width: 980px;
+}
+
+.aide-encart p {
+  margin: 0;
+}
+
+.aide {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: var(--espace-8);
+  align-items: start;
+}
+
+.aide-sommaire {
+  position: sticky;
+  top: var(--espace-4);
+  background: var(--surface);
+  border: var(--trait-filet) solid var(--filet);
+  padding: var(--espace-4);
+}
+
+.aide-sommaire-titre {
+  margin: 0 0 var(--espace-2);
+  font-family: var(--font-din);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texte-secondaire);
+}
+
+.aide-sommaire ol {
+  margin: 0;
+  padding-left: var(--espace-6);
+  line-height: 1.9;
+}
+
+.aide-texte {
+  max-width: 980px;
+  line-height: 1.55;
+}
+
+.aide-section {
+  background: var(--surface);
+  border: var(--trait-filet) solid var(--filet);
+  padding: var(--espace-4) var(--espace-6) var(--espace-6);
+  margin-bottom: var(--espace-6);
+  scroll-margin-top: var(--espace-4);
+}
+
+.aide-section h2 {
+  margin: 0 0 var(--espace-3);
+  padding-bottom: var(--espace-2);
+  border-bottom: var(--trait-filet) solid var(--filet);
+  font-family: var(--font-din);
+  font-size: 18px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--bleu-almaviva);
+}
+
+.aide-section li + li {
+  margin-top: var(--espace-1);
+}
+
+.aide-definitions {
+  margin: 0;
+}
+
+.aide-definitions > div {
+  padding: var(--espace-2) 0;
+  border-bottom: var(--trait-filet) solid var(--filet);
+}
+
+.aide-definitions > div:last-child {
+  border-bottom: none;
+}
+
+.aide-definitions dt {
+  font-weight: 700;
+}
+
+.aide-definitions dd {
+  margin: var(--espace-1) 0 0;
+}
+
+.aide-tableau {
+  width: 100%;
+  margin: var(--espace-3) 0;
+}
+
+@media (max-width: 1000px) {
+  .aide {
+    grid-template-columns: 1fr;
+  }
+
+  .aide-sommaire {
+    position: static;
+  }
+}
+
+.didacticiel {
+  max-width: 980px;
+}
+
+.didacticiel-progression {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-4);
+  background: var(--surface);
+  border: var(--trait-filet) solid var(--filet);
+  padding: var(--espace-3) var(--espace-4);
+  margin-bottom: var(--espace-6);
+}
+
+.didacticiel-progression-texte {
+  white-space: nowrap;
+}
+
+.didacticiel-barre {
+  flex: 1;
+  height: 8px;
+  background: var(--surface-grise);
+}
+
+.didacticiel-barre span {
+  display: block;
+  height: 100%;
+  background: var(--bleu-almaviva);
+  transition: width 0.2s;
+}
+
+.didacticiel-etapes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.didacticiel-etape {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: var(--espace-4);
+  background: var(--surface);
+  border: var(--trait-filet) solid var(--filet);
+  padding: var(--espace-4);
+  margin-bottom: var(--espace-4);
+}
+
+.didacticiel-etape-courante {
+  border-left: 4px solid var(--orange-almaviva);
+}
+
+.didacticiel-numero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  font-family: var(--font-din);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--bleu-almaviva);
+  outline: 2px solid var(--bleu-almaviva);
+  outline-offset: -2px;
+}
+
+.didacticiel-etape-faite .didacticiel-numero {
+  background: var(--bleu-almaviva);
+  color: var(--sur-action);
+}
+
+.didacticiel-etape-faite .didacticiel-titre,
+.didacticiel-etape-faite .didacticiel-objectif {
+  color: var(--texte-secondaire);
+}
+
+.didacticiel-titre {
+  margin: 0;
+  font-family: var(--font-din);
+  font-size: 18px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--bleu-almaviva);
+}
+
+.didacticiel-objectif {
+  margin: var(--espace-1) 0 var(--espace-3);
+  color: var(--texte-secondaire);
+}
+
+.didacticiel-consignes {
+  margin: 0;
+  padding-left: var(--espace-6);
+  line-height: 1.55;
+}
+
+.didacticiel-consignes li + li {
+  margin-top: var(--espace-1);
+}
+
+.didacticiel-resultat {
+  margin: var(--espace-3) 0;
+  padding: var(--espace-2) var(--espace-3);
+  background: color-mix(in srgb, var(--bleu-almaviva) 8%, var(--surface));
+  border-left: 3px solid var(--bleu-almaviva);
+}
+
+.didacticiel-pied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-4);
+  flex-wrap: wrap;
+}
+
+.didacticiel-case {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.didacticiel-case input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--bleu-almaviva);
+}
+
+.aide-tableau td:first-child {
+  white-space: nowrap;
+}
+
+.aide-tableau td:first-child .am-etiquette + .am-etiquette {
+  margin-left: var(--espace-1);
+}
