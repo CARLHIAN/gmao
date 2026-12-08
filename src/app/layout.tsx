@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
-import { ChoixUtilisateur } from "@/components/EnTete";
+import { ChoixUtilisateur, ChoixVisuel } from "@/components/EnTete";
 import { NavLien } from "@/components/NavLien";
+import { SCRIPT_VISUEL } from "@/lib/visuel-commun";
 import "../styles/almaviva-tokens.css";
 import "../styles/almaviva-composants.css";
 import "./globals.css";
@@ -14,7 +15,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr">
+    // data-visuel est posé par le script avant l'affichage : React ne doit pas s'en étonner.
+    <html lang="fr" data-visuel="classique" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_VISUEL }} />
+      </head>
       <body>
         <div className="app">
           <aside className="barre-laterale">
@@ -32,9 +37,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </aside>
           <div className="principal">
             <header className="en-tete">
-              <Suspense fallback={<span className="en-tete-info">Chargement…</span>}>
-                <ChoixUtilisateur />
-              </Suspense>
+              <div className="en-tete-reglages">
+                <Suspense fallback={<span className="en-tete-info">Chargement…</span>}>
+                  <ChoixUtilisateur />
+                </Suspense>
+                <Suspense fallback={null}>
+                  <ChoixVisuel />
+                </Suspense>
+              </div>
             </header>
             <main className="contenu">{children}</main>
             <footer className="pied">
