@@ -210,6 +210,16 @@ input:focus-visible {
   color: var(--texte-secondaire);
 }
 
+/* Visuel classique : la pastille d'initiales et le contrôle segmenté n'existent pas ; le champ reste en ligne. */
+.avatar,
+.segments-visuel {
+  display: none;
+}
+
+.selecteur-utilisateur-champ {
+  display: contents;
+}
+
 .contenu {
   flex: 1;
   padding: var(--espace-8) var(--espace-6);
@@ -1670,4 +1680,116 @@ input:focus-visible {
 
 [data-visuel="nouveau"] .nav-lien-actif:focus-visible {
   outline-color: var(--bleu-almaviva);
+}
+
+/* ---------- En-tête, nouveau visuel ---------- */
+[data-visuel="nouveau"] .en-tete {
+  min-height: 72px;
+}
+
+[data-visuel="nouveau"] .en-tete-reglages {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--espace-6);
+}
+
+/* Carte utilisateur : pastille d'initiales (aplat bleu, angles droits), puis « VOUS ÊTES » et la liste sans cadre. */
+[data-visuel="nouveau"] .selecteur-utilisateur {
+  gap: var(--espace-3);
+  padding: var(--espace-2) var(--espace-3) var(--espace-2) var(--espace-2);
+  border: var(--trait-filet) solid var(--filet);
+  background: var(--surface);
+}
+
+[data-visuel="nouveau"] .selecteur-utilisateur:hover,
+[data-visuel="nouveau"] .selecteur-utilisateur:focus-within {
+  border-color: var(--bleu-almaviva);
+}
+
+[data-visuel="nouveau"] .avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  background: var(--bleu-almaviva);
+  border-bottom: 3px solid var(--orange-almaviva);
+  color: var(--sur-action);
+  font-family: var(--font-din);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+[data-visuel="nouveau"] .selecteur-utilisateur-champ {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+[data-visuel="nouveau"] .selecteur-utilisateur-label {
+  font-size: 11px;
+  line-height: 14px;
+}
+
+[data-visuel="nouveau"] .selecteur-utilisateur .am-champ-input {
+  min-height: 0;
+  padding: 0 var(--espace-6) 0 0;
+  border: none;
+  background-color: transparent;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--texte);
+  cursor: pointer;
+}
+
+[data-visuel="nouveau"] .selecteur-utilisateur .am-champ-input:focus-visible {
+  outline: var(--trait-cadre) solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Contrôle segmenté du visuel : deux boutons accolés, l'actif en aplat bleu. */
+[data-visuel="nouveau"] .selecteur-visuel {
+  display: none;
+}
+
+[data-visuel="nouveau"] .segments-visuel {
+  display: inline-flex;
+  border: var(--trait-filet) solid var(--bleu-almaviva);
+  border-radius: var(--rayon-doux);
+  overflow: hidden;
+}
+
+[data-visuel="nouveau"] .segment {
+  padding: var(--espace-2) var(--espace-4);
+  border: none;
+  background: var(--surface);
+  color: var(--bleu-almaviva);
+  font-family: var(--font-din);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+[data-visuel="nouveau"] .segment + .segment {
+  border-left: var(--trait-filet) solid var(--bleu-almaviva);
+}
+
+[data-visuel="nouveau"] .segment:hover {
+  background: color-mix(in srgb, var(--bleu-almaviva) 10%, var(--surface));
+}
+
+[data-visuel="nouveau"] .segment-actif,
+[data-visuel="nouveau"] .segment-actif:hover {
+  background: var(--bleu-almaviva);
+  color: var(--sur-action);
+  font-weight: 700;
+}
+
+[data-visuel="nouveau"] .segment:focus-visible {
+  outline: var(--trait-cadre) solid var(--focus);
+  outline-offset: -3px;
 }

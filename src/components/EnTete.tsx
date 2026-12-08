@@ -12,7 +12,12 @@ export async function ChoixUtilisateur() {
   const donnees = await Promise.all([utilisateursSelectionnables(), utilisateurCourant()]).catch(() => null);
   if (!donnees) return <span className="en-tete-info">Utilisateurs indisponibles</span>;
   const [tous, courant] = donnees;
-  const options = tous.map((u) => ({ id: u.id, libelle: `${u.nom_affiche} · ${LIBELLES_ROLE[u.role]}` }));
+  const options = tous.map((u) => ({
+    id: u.id,
+    libelle: `${u.nom_affiche} · ${LIBELLES_ROLE[u.role]}`,
+    nom: u.nom_affiche,
+    role: LIBELLES_ROLE[u.role],
+  }));
   return <SelecteurUtilisateur key={courant.id} options={options} courant={courant.id} />;
 }
 

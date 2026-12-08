@@ -14,7 +14,9 @@ const TRACES: Record<string, React.ReactNode> = {
       <path d="M8 21h8M12 17v4M7 11h3l2-3 2 5 1-2h2" />
     </>
   ),
-  maintenances: <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z" />,
+  maintenances: (
+    <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z" />
+  ),
   aide: (
     <>
       <circle cx="12" cy="12" r="9" />
@@ -30,7 +32,18 @@ const TRACES: Record<string, React.ReactNode> = {
 
 export function NavIcone({ nom }: { nom: keyof typeof TRACES }) {
   return (
-    <svg className="nav-icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      className="nav-icone"
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       {TRACES[nom]}
     </svg>
   );
