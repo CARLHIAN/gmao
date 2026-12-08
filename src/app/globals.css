@@ -1019,15 +1019,17 @@ input:focus-visible {
   border-top: var(--trait-filet) solid var(--filet);
 }
 
-[data-visuel="nouveau"] .tableau th {
-  background: var(--surface);
+/* En-têtes de colonnes en bandeau bleu : texte blanc sur bleu Almaviva (contraste 9:1), bien visibles. */
+[data-visuel="nouveau"] .tableau thead th {
+  background: var(--bleu-almaviva);
+  color: var(--sur-action);
   font: var(--text-legende);
   font-size: 12px;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--texte-secondaire);
   padding: var(--espace-3) var(--espace-4);
-  border-bottom: var(--trait-cadre) solid var(--bleu-almaviva);
+  border-bottom: none;
   vertical-align: bottom;
 }
 
@@ -1036,12 +1038,47 @@ input:focus-visible {
   vertical-align: top;
 }
 
-[data-visuel="nouveau"] .tableau tbody tr:hover {
+/* Une ligne sur deux très légèrement teintée, et survol plus marqué. */
+[data-visuel="nouveau"] .tableau tbody tr:not(.tableau-section):nth-child(even of :not(.tableau-section)) td {
+  background: color-mix(in srgb, var(--surface-grise) 40%, var(--surface));
+}
+
+[data-visuel="nouveau"] .tableau tbody tr:not(.tableau-section):hover td {
   background: var(--surface-grise);
 }
 
 [data-visuel="nouveau"] .tableau tbody tr:last-child td {
   border-bottom: none;
+}
+
+/* Lignes de section (regroupement par établissement) : bandeau gris avec filet orange d'accent. */
+.tableau-section {
+  display: none;
+}
+
+[data-visuel="nouveau"] .tableau-section {
+  display: table-row;
+}
+
+[data-visuel="nouveau"] .tableau-section th {
+  background: var(--surface-grise);
+  color: var(--texte);
+  text-align: left;
+  font-weight: 700;
+  padding: var(--espace-2) var(--espace-4);
+  border-left: 4px solid var(--orange-almaviva);
+  border-top: var(--trait-cadre) solid var(--surface);
+}
+
+.tableau-section-nom {
+  font-weight: 400;
+  color: var(--texte-secondaire);
+}
+
+.tableau-section-compte {
+  float: right;
+  font: var(--text-legende);
+  color: var(--texte-secondaire);
 }
 
 [data-visuel="nouveau"] .tableau-defilant {
@@ -1103,3 +1140,30 @@ input:focus-visible {
   padding: var(--espace-3) var(--espace-4);
 }
 
+
+/* Sections de la page Maintenances : chacune dans son panneau, titre en bandeau. */
+[data-visuel="nouveau"] .section-maintenances {
+  background: var(--surface);
+  border: var(--trait-filet) solid var(--filet);
+  border-top: 4px solid var(--bleu-almaviva);
+  margin-top: var(--espace-6);
+}
+
+[data-visuel="nouveau"] .section-maintenances:first-of-type {
+  border-top-color: var(--orange-almaviva);
+}
+
+[data-visuel="nouveau"] .section-maintenances > .section-titre {
+  margin: 0;
+  padding: var(--espace-3) var(--espace-4);
+  border-bottom: var(--trait-filet) solid var(--filet);
+}
+
+[data-visuel="nouveau"] .section-maintenances > .texte-discret {
+  margin: 0;
+  padding: var(--espace-4);
+}
+
+[data-visuel="nouveau"] .section-maintenances .tableau-defilant {
+  border: none;
+}

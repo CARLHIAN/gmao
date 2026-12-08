@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import { TextePret, TexteMaintenance } from "@/components/Alertes";
 import { EtiquetteEtat } from "@/components/Etiquette";
 import { TitrePage } from "@/components/TitrePage";
@@ -24,6 +24,10 @@ async function Liste({ searchParams }: { searchParams: PageProps<"/equipements">
   if (!baseConfiguree()) return <p className="message-erreur">Base non configurée.</p>;
 
   const [{ etablissements, types }, lignes] = await Promise.all([referentiels(), listerEquipements(filtres)]);
+  // Regroupement par établissement (sections du nouveau visuel) ; à l'intérieur, ordre du numéro d'inventaire.
+  const groupes = etablissements
+    .map((e) => ({ code: e.code, nom: e.nom, lignes: lignes.filter((l) => l.etablissement === e.code) }))
+    .filter((g) => g.lignes.length > 0);
   const filtreActif = Boolean(filtres.type || filtres.etablissement || filtres.etat || filtres.q || filtres.reformes || filtres.alerte);
 
   return (
@@ -127,31 +131,44 @@ async function Liste({ searchParams }: { searchParams: PageProps<"/equipements">
               </tr>
             </thead>
             <tbody>
-              {lignes.map((l) => (
-                <tr key={l.id}>
-                  <td>
-                    <Link href={`/equipements/${l.numero_inventaire}`} className="lien-fort">
-                      {l.numero_inventaire}
-                    </Link>
-                  </td>
-                  <td>
-                    {l.libelle}
-                    <span className="texte-discret ligne-sous">{l.type}</span>
-                  </td>
-                  <td>
-                    {l.marque} {l.modele}
-                  </td>
-                  <td title={l.etablissement_nom}>{l.etablissement}</td>
-                  <td>
-                    <EtiquetteEtat etat={l.etat} />
-                  </td>
-                  <td>
-                    <TextePret pret={l.pret} />
-                  </td>
-                  <td>
-                    <TexteMaintenance eq={l} />
-                  </td>
-                </tr>
+              {groupes.map((g) => (
+                <Fragment key={g.code}>
+                  {/* Ligne de section : visible seulement dans le nouveau visuel. */}
+                  <tr className="tableau-section">
+                    <th colSpan={7} scope="colgroup">
+                      {g.code} <span className="tableau-section-nom">· {g.nom}</span>
+                      <span className="tableau-section-compte">
+                        {g.lignes.length} équipement{g.lignes.length > 1 ? "s" : ""}
+                      </span>
+                    </th>
+                  </tr>
+                  {g.lignes.map((l) => (
+                    <tr key={l.id}>
+                      <td>
+                        <Link href={`/equipements/${l.numero_inventaire}`} className="lien-fort">
+                          {l.numero_inventaire}
+                        </Link>
+                      </td>
+                      <td>
+                        {l.libelle}
+                        <span className="texte-discret ligne-sous">{l.type}</span>
+                      </td>
+                      <td>
+                        {l.marque} {l.modele}
+                      </td>
+                      <td title={l.etablissement_nom}>{l.etablissement}</td>
+                      <td>
+                        <EtiquetteEtat etat={l.etat} />
+                      </td>
+                      <td>
+                        <TextePret pret={l.pret} />
+                      </td>
+                      <td>
+                        <TexteMaintenance eq={l} />
+                      </td>
+                    </tr>
+                  ))}
+                </Fragment>
               ))}
             </tbody>
           </table>
