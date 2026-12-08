@@ -10,16 +10,16 @@ function Fleche({ vers }: { vers: "haut" | "bas" }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      width="20"
-      height="20"
+      width="22"
+      height="22"
       aria-hidden="true"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.2"
+      strokeWidth="2.4"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {vers === "haut" ? <path d="M12 19V5M5 12l7-7 7 7" /> : <path d="M12 5v14M5 12l7 7 7-7" />}
+      {vers === "haut" ? <path d="M6 15l6-6 6 6" /> : <path d="M6 9l6 6 6-6" />}
     </svg>
   );
 }
@@ -27,10 +27,19 @@ function Fleche({ vers }: { vers: "haut" | "bas" }) {
 /** Boutons flottants en bas à droite : aller tout en haut ou tout en bas de la page. */
 export function BoutonsDefilement() {
   return (
-    <div className="boutons-defilement" role="group" aria-label="Défilement de la page">
-      <button type="button" className="bouton-defilement" onClick={() => defiler(0)} title="Haut de la page">
+    <div
+      className="boutons-defilement"
+      role="group"
+      aria-label="Défilement de la page"
+    >
+      <button
+        type="button"
+        className="bouton-defilement"
+        onClick={() => defiler(0)}
+        title="Haut de la page"
+      >
         <Fleche vers="haut" />
-        <span>Haut</span>
+        <span className="sr-only">Haut de la page</span>
       </button>
       <button
         type="button"
@@ -39,7 +48,7 @@ export function BoutonsDefilement() {
         title="Bas de la page"
       >
         <Fleche vers="bas" />
-        <span>Bas</span>
+        <span className="sr-only">Bas de la page</span>
       </button>
     </div>
   );

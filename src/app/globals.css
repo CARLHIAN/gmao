@@ -1795,6 +1795,7 @@ input:focus-visible {
 }
 
 /* ---------- Boutons flottants Haut / Bas (les deux visuels) ---------- */
+/* Deux boutons détachés, pictogramme seul, angles doux de la charte pour les contrôles. */
 .boutons-defilement {
   position: fixed;
   right: var(--espace-6);
@@ -1802,7 +1803,7 @@ input:focus-visible {
   z-index: 1000;
   display: flex;
   flex-direction: column;
-  border-left: 4px solid var(--orange-almaviva);
+  gap: var(--espace-2);
   opacity: 0.7;
   transition: opacity 0.15s ease;
 }
@@ -1814,31 +1815,35 @@ input:focus-visible {
 
 .bouton-defilement {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  width: 56px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  border: none;
+  border: var(--trait-filet) solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--rayon-doux);
   background: var(--bleu-almaviva);
   color: var(--sur-action);
-  font-family: var(--font-din);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.bouton-defilement + .bouton-defilement {
-  border-top: var(--trait-filet) solid rgba(255, 255, 255, 0.35);
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .bouton-defilement:hover {
   background: color-mix(in srgb, var(--bleu-almaviva) 80%, black);
+}
+
+.bouton-defilement:first-child:hover {
+  transform: translateY(-2px);
+}
+
+.bouton-defilement:last-child:hover {
+  transform: translateY(2px);
+}
+
+.bouton-defilement:active {
+  transform: none;
 }
 
 .bouton-defilement:focus-visible {
