@@ -39,6 +39,18 @@ export const LIBELLES_RESULTAT: Record<string, string> = {
   non_conforme: "Non conforme",
 };
 
+/** Tons d'étiquette, même logique que TON_ETAT : orange = à traiter, bleu = en ordre ou en cours, neutre = clos. */
+export const TON_STATUT_MAINTENANCE: Record<string, "bleu" | "orange" | "neutre"> = {
+  a_faire: "orange",
+  en_cours: "bleu",
+  faite: "neutre",
+};
+
+export const TON_RESULTAT: Record<string, "bleu" | "orange" | "neutre"> = {
+  conforme: "bleu",
+  non_conforme: "orange",
+};
+
 export const LIBELLES_ACTION: Record<string, string> = {
   creation: "Création",
   etat: "Changement d'état",

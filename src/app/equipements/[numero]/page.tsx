@@ -10,6 +10,8 @@ import { transitionsManuelles } from "@/lib/metier/regles";
 import {
   LIBELLES_ACTION,
   LIBELLES_RESULTAT,
+  TON_RESULTAT,
+  TON_STATUT_MAINTENANCE,
   LIBELLES_STATUT_MAINTENANCE,
   LIBELLES_TYPE_MAINTENANCE,
   libelleValeur,
@@ -237,12 +239,20 @@ function OngletMaintenances({ fiche }: { fiche: Fiche }) {
             <tr key={m.id}>
               <td>{LIBELLES_TYPE_MAINTENANCE[m.type]}</td>
               <td>
-                <Etiquette ton={m.statut === "faite" ? "neutre" : "orange"}>{LIBELLES_STATUT_MAINTENANCE[m.statut]}</Etiquette>
+                <Etiquette ton={TON_STATUT_MAINTENANCE[m.statut]} className="etiquette-etat">
+                  {LIBELLES_STATUT_MAINTENANCE[m.statut]}
+                </Etiquette>
               </td>
               <td>{formatDate(m.date_prevue)}</td>
               <td>{formatDate(m.date_realisation)}</td>
-              <td className={m.resultat === "non_conforme" ? "texte-alerte" : undefined}>
-                {m.resultat ? LIBELLES_RESULTAT[m.resultat] : "—"}
+              <td>
+                {m.resultat ? (
+                  <Etiquette ton={TON_RESULTAT[m.resultat]} className="etiquette-etat">
+                    {LIBELLES_RESULTAT[m.resultat]}
+                  </Etiquette>
+                ) : (
+                  "—"
+                )}
               </td>
               <td>{m.commentaire ?? ""}</td>
             </tr>
