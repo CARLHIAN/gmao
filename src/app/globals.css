@@ -1793,3 +1793,68 @@ input:focus-visible {
   outline: var(--trait-cadre) solid var(--focus);
   outline-offset: -3px;
 }
+
+/* ---------- Boutons flottants Haut / Bas (les deux visuels) ---------- */
+.boutons-defilement {
+  position: fixed;
+  right: var(--espace-6);
+  bottom: var(--espace-6);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  border-left: 4px solid var(--orange-almaviva);
+  opacity: 0.7;
+  transition: opacity 0.15s ease;
+}
+
+.boutons-defilement:hover,
+.boutons-defilement:focus-within {
+  opacity: 1;
+}
+
+.bouton-defilement {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 56px;
+  height: 52px;
+  padding: 0;
+  border: none;
+  background: var(--bleu-almaviva);
+  color: var(--sur-action);
+  font-family: var(--font-din);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.bouton-defilement + .bouton-defilement {
+  border-top: var(--trait-filet) solid rgba(255, 255, 255, 0.35);
+}
+
+.bouton-defilement:hover {
+  background: color-mix(in srgb, var(--bleu-almaviva) 80%, black);
+}
+
+.bouton-defilement:focus-visible {
+  outline: var(--trait-cadre) solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boutons-defilement,
+  .bouton-defilement {
+    transition: none;
+  }
+}
+
+@media print {
+  .boutons-defilement {
+    display: none;
+  }
+}

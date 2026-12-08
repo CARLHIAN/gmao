@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
+import { BoutonsDefilement } from "@/components/BoutonsDefilement";
 import { ChoixUtilisateur, ChoixVisuel } from "@/components/EnTete";
 import { NavIcone } from "@/components/NavIcone";
 import { NavLien } from "@/components/NavLien";
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </footer>
           </div>
         </div>
+        <BoutonsDefilement />
       </body>
     </html>
   );
