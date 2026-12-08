@@ -1,0 +1,91 @@
+@import url("https://fonts.googleapis.com/css2?family=Mulish:wght@300;400;700&display=swap");
+
+/* Almaviva Santé — composants. Les valeurs viennent des tokens (tokens.css). */
+
+body { margin: 0; font-family: var(--font-helvetica); color: var(--texte); background: var(--surface); }
+
+/* ---------- Logo ---------- */
+.am-logo { display: inline-block; line-height: 0; }
+.am-logo-protege { padding: calc(var(--am-logo-h) * 0.23); }
+.am-logo-mark { display: inline-block; }
+.am-logo-mark svg { display: block; height: var(--am-logo-h); width: calc(var(--am-logo-h) * 2.0753); }
+.am-logo-lockup { display: inline-flex; flex-direction: column; align-items: flex-end; }
+.am-logo-filet { display: block; align-self: stretch; height: 0; border-top: var(--trait-filet) solid var(--accent); margin-top: calc(var(--am-logo-h) * 0.04); }
+.am-logo-etab { display: flex; flex-direction: column; align-items: flex-end; font-family: var(--font-century-gothic); color: var(--bleu-almaviva); text-transform: uppercase; line-height: 1.05; white-space: nowrap; }
+.am-logo-etab-1 { font-size: calc(var(--am-logo-h) * 0.32); }
+.am-logo-etab-2 { font-size: calc(var(--am-logo-h) * 0.48); -webkit-text-stroke: 0.04em var(--bleu-almaviva); letter-spacing: 0.01em; }
+
+/* ---------- « A » en filigrane ---------- */
+.am-filigrane { display: inline-block; line-height: 0; pointer-events: none; }
+.am-filigrane svg { display: block; height: 100%; width: auto; aspect-ratio: 0.8603; }
+
+/* ---------- Titre de page ---------- */
+.am-titre { display: flex; align-items: flex-start; gap: var(--espace-3); padding: var(--espace-6) 0; }
+.am-titre-num { font-size: 18px; line-height: 24px; font-weight: 200; color: var(--texte); padding-top: 2px; min-width: 1.5em; text-align: right; }
+.am-titre-filet { align-self: stretch; width: 0; border-left: var(--trait-filet) solid var(--texte); min-height: 88px; }
+.am-titre-txt { display: flex; flex-direction: column; gap: var(--espace-1); }
+.am-titre-h { margin: 0; font-size: 36px; line-height: 44px; font-weight: 100; letter-spacing: 0.16em; text-transform: uppercase; color: var(--texte); }
+.am-titre-sous { margin: 0; font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: 0.16em; color: var(--texte); }
+.am-intercalaire { background: var(--intercalaire); color: var(--blanc); padding: var(--espace-16); min-height: 160px; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; }
+.am-intercalaire-titre { margin: 0; font-size: 64px; line-height: 72px; font-weight: 200; letter-spacing: 0.16em; text-transform: uppercase; }
+.am-intercalaire-sous { margin: var(--espace-2) 0 0; font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: 0.16em; }
+
+/* ---------- Bouton (ajout écran) ---------- */
+.am-btn { font-family: var(--font-helvetica); font-size: 15px; line-height: 20px; font-weight: 500; padding: 10px var(--espace-4); border-radius: var(--rayon-doux); border: var(--trait-filet) solid transparent; cursor: pointer; display: inline-flex; align-items: center; gap: var(--espace-2); }
+.am-btn-principal { background: var(--action); color: var(--sur-action); border-color: var(--action); }
+.am-btn-secondaire { background: var(--surface); color: var(--action); border-color: var(--action); }
+.am-btn-discret { background: transparent; color: var(--action); padding-left: var(--espace-2); padding-right: var(--espace-2); text-decoration: underline; text-underline-offset: 3px; }
+.am-btn:focus-visible { outline: var(--trait-cadre) solid var(--focus); outline-offset: 2px; }
+.am-btn:disabled { cursor: not-allowed; background: var(--surface-grise); color: var(--texte-secondaire); border-color: var(--filet); }
+
+/* ---------- Champ (ajout écran) ---------- */
+.am-champ { display: flex; flex-direction: column; gap: var(--espace-1); max-width: 360px; }
+.am-champ-label { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--texte); }
+.am-champ-input { font-family: var(--font-helvetica); font-size: 16px; line-height: 24px; color: var(--texte); background: var(--surface); border: var(--trait-filet) solid var(--bordure-champ); border-radius: var(--rayon-doux); padding: 8px var(--espace-3); }
+.am-champ-input::placeholder { color: var(--texte-secondaire); }
+.am-champ-input:focus-visible { outline: var(--trait-cadre) solid var(--focus); outline-offset: 2px; }
+.am-champ-msg { margin: 0; font-size: 13px; line-height: 18px; color: var(--texte-secondaire); }
+.am-champ-erreur .am-champ-input { border-color: var(--erreur); }
+.am-champ-msg-erreur { color: var(--erreur); }
+
+/* ---------- Étiquette (ajout écran) ---------- */
+.am-etiquette { display: inline-block; font-family: var(--font-din); font-size: 12px; line-height: 20px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; padding: 0 var(--espace-2); border-radius: var(--rayon-doux); }
+.am-etiquette-neutre { background: var(--surface-grise); color: var(--texte); }
+.am-etiquette-bleu { background: var(--bleu-almaviva); color: var(--blanc); }
+.am-etiquette-orange { background: var(--orange-almaviva); color: var(--noir-100); }
+
+/* ---------- Encadré ---------- */
+.am-encadre { position: relative; display: inline-block; border-radius: var(--rayon-droit); }
+.am-encadre-blanc { border: var(--trait-filet) solid var(--blanc); padding: var(--espace-6); }
+.am-encadre-angles { padding: var(--espace-2) var(--espace-4); }
+.am-angle { position: absolute; width: 10px; height: 10px; border: 0 solid var(--accent); }
+.am-angle-hg { top: 0; left: 0; border-top-width: var(--trait-cadre); border-left-width: var(--trait-cadre); }
+.am-angle-hd { top: 0; right: 0; border-top-width: var(--trait-cadre); border-right-width: var(--trait-cadre); }
+.am-angle-bg { bottom: 0; left: 0; border-bottom-width: var(--trait-cadre); border-left-width: var(--trait-cadre); }
+.am-angle-bd { bottom: 0; right: 0; border-bottom-width: var(--trait-cadre); border-right-width: var(--trait-cadre); }
+
+/* ---------- Bandeau intervenant (vidéo) ---------- */
+.am-intervenant { position: absolute; inset: 0; pointer-events: none; }
+.am-intervenant-bloc { position: absolute; left: 6%; bottom: 10%; display: flex; flex-direction: column; align-items: flex-start; }
+.am-intervenant-nom { margin: 0; font-family: var(--font-helvetica); font-size: 22px; line-height: 28px; color: var(--blanc); }
+.am-intervenant-fonction { margin: 0; background: var(--bleu-almaviva); color: var(--blanc); font-family: var(--font-helvetica); font-size: 14px; line-height: 20px; letter-spacing: 0.02em; text-transform: uppercase; padding: var(--espace-1) var(--espace-6); align-self: stretch; }
+.am-intervenant-logo { position: absolute; right: 3%; bottom: 6%; background: var(--blanc); padding: 6px; line-height: 0; }
+
+/* ---------- Bannière ---------- */
+.am-banniere { position: relative; overflow: hidden; color: var(--blanc); background-size: cover; background-position: center; min-height: 280px; display: flex; flex-direction: column; justify-content: space-between; }
+.am-banniere-standard { background-color: var(--bleu-almaviva); }
+.am-banniere-voile { position: absolute; inset: 0; background: rgba(26, 26, 26, 0.45); }
+.am-banniere-txt { position: relative; padding: var(--espace-12) var(--espace-16) var(--espace-6); }
+.am-banniere-titre { margin: 0; font-family: var(--font-helvetica); font-size: 40px; line-height: 48px; font-weight: 700; }
+.am-banniere-sous { margin: var(--espace-1) 0 0; font-size: 16px; line-height: 24px; }
+.am-banniere-nav { position: relative; display: flex; padding: 0 var(--espace-16) var(--espace-8); }
+.am-banniere-lien { flex: 1; display: flex; flex-direction: column; gap: 2px; color: var(--blanc); text-decoration: none; padding: var(--espace-2) var(--espace-4); border-left: var(--trait-filet) solid var(--blanc); }
+.am-banniere-lien:focus-visible { outline: var(--trait-cadre) solid var(--blanc); outline-offset: 2px; }
+.am-banniere-lien-titre { font-size: 14px; line-height: 20px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.am-banniere-lien-sous { font-size: 12px; line-height: 16px; }
+
+/* ---------- Picto ---------- */
+.am-picto { display: inline-flex; align-items: center; justify-content: center; width: var(--am-picto); height: var(--am-picto); }
+.am-picto-img { display: block; width: 100%; height: 100%; }
+.am-picto-cercle { background: var(--noir-10); border-radius: var(--rayon-cercle); }
+.am-picto-cercle .am-picto-img { width: 66%; height: 66%; }

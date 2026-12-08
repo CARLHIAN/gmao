@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GMAO simplifiée · Almaviva Santé
 
-## Getting Started
+Projet 5 du Grand atelier Logimed : savoir où est chaque équipement biomédical, dans quel état, quand passe sa prochaine maintenance, et le prêter ou le transférer sans erreur. **Toutes les données sont fictives.**
 
-First, run the development server:
+- Pourquoi : [intent.md](intent.md)
+- Quoi et comment : [spec.md](spec.md)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Stack
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Next.js 16 (App Router, Cache Components) · Supabase (PostgreSQL) · Vercel · serveur MCP (`/api/mcp`, lot 3) · charte Almaviva Santé (`src/styles/`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Démarrer en local
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Installer les dépendances : `npm install`
+2. Copier `.env.example` en `.env.local` et renseigner `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY` (Supabase › Project Settings › API).
+3. Dans Supabase › SQL Editor, exécuter `supabase/migrations/0001_schema.sql` (une fois), puis `supabase/seed.sql`.
+4. Lancer : `npm run dev`, puis ouvrir http://localhost:3000
 
-## Learn More
+`supabase/seed.sql` est rejouable : relancez-le pour remettre les données de démo à zéro.
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Commande | Rôle |
+|---|---|
+| `npm run dev` | Serveur de développement |
+| `npm run build` | Build de production |
+| `npm run lint` | ESLint |
+| `npm test` | Tests Vitest des règles métier |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Sécurité
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+L'application lit et écrit la base uniquement côté serveur, avec la clé `service_role` (jamais exposée au navigateur, jamais commitée). RLS est activée sur toutes les tables, sans politique : la clé publique ne donne accès à rien. Il n'y a pas d'authentification réelle : le sélecteur d'utilisateur fictif est un garde-fou d'interface (spec, règle R8).

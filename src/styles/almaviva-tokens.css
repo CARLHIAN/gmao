@@ -1,0 +1,170 @@
+/* Almaviva Santé — generated from tokens.json */
+:root, [data-theme="clair"] {
+  --bleu-almaviva: #004899; /* Couleur principale (C100 M75 J0 N0, Pantone 286 C, R0 V72 B153 : valeurs de la charte). Logo, titres en couleur, bandeaux, actions. Lisible en texte sur blanc (8,8:1), noir-10 (6,9:1) et noir-20 (5,5:1). */
+  --orange-almaviva: #ee7203; /* Couleur principale (C0 M65 J100 N0, Pantone 166 C, R238 V114 B3 : valeurs de la charte). Barre du « A », filets, encadrés en angles, accents. Paire de la source sous le seuil : 2,98:1 sur blanc, donc jamais de texte orange sur fond clair ni de texte blanc sur aplat orange ; texte noir-100 sur orange (7:1) si un libellé est nécessaire. */
+  --noir-100: #1a1a1a; /* Noir 100 % (N100). Texte courant sur blanc (17:1), noir-10 et noir-20. Équivalent écran converti du CMJN (profil CMJN générique). */
+  --noir-85: #404241; /* Noir 85 % (N85) : textes des cartons d'annonce praticien. Sur blanc 10:1. Converti du CMJN. */
+  --noir-80: #4c4e4d; /* Noir 80 % (N80) : texte courant alternatif, baseline, coordonnées des cartes de visite, fond des pages intercalaires. Texte sur blanc (8,4:1) et noir-10 (6,6:1) ; texte blanc dessus (8,4:1). Converti du CMJN. */
+  --noir-50: #898b8b; /* Noir 50 % (N50), palette maternité ; bordure des champs (3,4:1 sur blanc). Texte uniquement à 24 px et plus. Converti du CMJN. */
+  --noir-20: #cacccc; /* Noir 20 % : fond gris le plus foncé autorisé sous le logo (« noir 20 % maximum »). Filets décoratifs. Jamais de texte dessus en noir-50. Converti du CMJN. */
+  --noir-10: #e2e4e3; /* Noir 10 % : réserve derrière le logo posé sur une photo, fonds de zone discrets, cercle gris des pictos du livret d'accueil. Converti du CMJN. */
+  --blanc: #ffffff; /* Fond par défaut, réserve blanche du logo, encadré blanc sur photo, texte sur bleu-almaviva et noir-80. */
+  --accueil-beige: #cfd1c6; /* Palette livret d'accueil (C16 M11 J17 N0). Fonds et aplats, jamais pour du texte. Converti du CMJN, à valider. */
+  --accueil-rouge: #bc262c; /* Palette livret d'accueil (C15 M100 J100 N0). Aplats et titres ; texte sur blanc 6,1:1. Converti du CMJN, à valider. */
+  --maternite-bleu: #8db2d2; /* Palette maternité (C40 M16 J0 N2) : grand titre et titres de paragraphe du livret maternité. Paire de la source sous le seuil : 2,2:1 sur blanc, réserver aux titres de 24 px et plus en gras ou aux aplats. Converti du CMJN, à valider. */
+  --maternite-magenta: #d7157e; /* Palette maternité (C0 M100 J0 N0). Aplats, accents ; texte sur blanc 4,9:1. Converti du CMJN, à valider. */
+  --maternite-corail: #c57266; /* Palette maternité (C13 M62 J54 N2). Aplats ; texte à 24 px et plus seulement (3,5:1 sur blanc). Converti du CMJN, à valider. */
+  --maternite-rose: #cf7a93; /* Palette maternité (C10 M60 J16 N0). Aplats ; texte à 24 px et plus seulement (3,1:1 sur blanc). Converti du CMJN, à valider. */
+  --rh-gris-bleu: #94afc9; /* Palette communication RH (C39 M20 J5 N0), uniquement pour la communication RH. Aplats et pictos, pas de texte. Converti du CMJN, à valider. */
+  --rh-ambre: #e09a3f; /* Palette communication RH (C6 M41 J91 N0) : banderole haute. Aplats, pas de texte. Converti du CMJN, à valider. */
+  --rh-ciel: #6da6ce; /* Palette communication RH (C53 M19 J0 N0) : banderole bleu ciel haute et basse. Aplats, pas de texte. Converti du CMJN, à valider. */
+  --rse-vert: #afc032; /* Couleur du logo RSE (C26 M1 J100 N10). Uniquement avec le logo et les supports RSE, en aplat. Converti du CMJN, à valider. */
+  --managers-vert: #5d882e; /* Logo Managers (C48 M0 J100 N32), communication interne RH. Converti du CMJN, à valider. */
+  --managers-vert-clair: #82a25e; /* Logo Managers (C35 M0 J68 N24), communication interne RH. Converti du CMJN, à valider. */
+  --surface: var(--blanc); /* Fond des écrans et des cartes. Le logo se pose dessus sans réserve. */
+  --surface-grise: var(--noir-10); /* Fond de zone secondaire (en-têtes de tableau, barres latérales). Ne pas dépasser noir-20 sous le logo. */
+  --texte: var(--noir-100); /* Texte courant sur surface et surface-grise. */
+  --texte-secondaire: var(--noir-80); /* Métadonnées, légendes, baseline, sur surface et surface-grise (6,6:1 minimum). */
+  --filet: var(--noir-20); /* Filets séparateurs décoratifs (1 px). Pas pour une bordure de champ. */
+  --bordure-champ: var(--noir-50); /* Bordure des champs de saisie et cases (3,4:1 sur blanc). */
+  --action: var(--bleu-almaviva); /* Bouton principal, liens, état actif. */
+  --sur-action: var(--blanc); /* Texte et icônes posés sur un aplat action (8,8:1). */
+  --accent: var(--orange-almaviva); /* Filet sous le logo d'établissement, encadré en angles, soulignement d'onglet actif. Jamais comme couleur de texte. */
+  --intercalaire: var(--noir-80); /* Fond des pages intercalaires (titre blanc en Helvetica Neue Thin). */
+  --erreur: var(--accueil-rouge); /* Ajout écran : message d'erreur de saisie (6,1:1 sur blanc), toujours accompagné d'un texte. La charte ne définit pas de couleur d'erreur. */
+  --focus: var(--bleu-almaviva); /* Anneau de focus clavier : 2 px plein, décalé de 2 px (8,8:1 sur blanc, 6,9:1 sur noir-10). */
+}
+:root {
+  --espace-1: 4px; /* Écart icône / libellé. */
+  --espace-2: 8px; /* Écart entre éléments d'un même groupe. */
+  --espace-3: 12px; /* Marge interne verticale des boutons et champs. */
+  --espace-4: 16px; /* Marge interne des cartes, écart entre champs. */
+  --espace-6: 24px; /* Écart entre blocs, marge des encadrés. */
+  --espace-8: 32px; /* Écart entre sections. */
+  --espace-12: 48px; /* Marges de page, hauteur des bandeaux. */
+  --espace-16: 64px; /* Marges des pages intercalaires et bannières. */
+  --rayon-droit: 0; /* Encadrés, bandeaux, bannières, aplats : la charte les dessine à angles droits. */
+  --rayon-doux: 4px; /* Ajout écran : boutons, champs, étiquettes. */
+  --rayon-cercle: 50%; /* Cercle gris des pictos du livret d'accueil, photos de profil. */
+  --trait-filet: 1px; /* Filet orange sous le logo d'établissement, filet vertical des titres de page, encadré blanc. */
+  --trait-cadre: 2px; /* Encadré orange en angles des vidéos, anneau de focus. */
+  --opacite-a-20: 0.2; /* « A » de Almaviva en transparence pour habiller un document. */
+  --opacite-a-15: 0.15; /* « A » de Almaviva en filigrane (cartes de visite, cartons praticien). */
+  --font-helvetica: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-din: "DIN Next LT Pro", "DIN Pro", DIN, Arial, sans-serif;
+  --font-muli: Muli, Mulish, sans-serif;
+  --font-arial: Arial, Helvetica, sans-serif;
+  --font-century-gothic: "Century Gothic", CenturyGothic, AppleGothic, sans-serif;
+  --text-titre-intercalaire: 200 64px/72px var(--font-helvetica); /* Titre des pages intercalaires, en blanc sur intercalaire, haut de casse. Charte : Helvetica Neue UltraLight 49 pt. */
+  --text-titre-page: 100 36px/44px var(--font-helvetica); /* Titre d'écran ou de section, toujours en haut de casse, en texte ou blanc sur intercalaire. Charte : Helvetica Neue Thin 27 pt, lettres espacées. */
+  --text-numero-page: 200 18px/24px var(--font-helvetica); /* Numéro devant le filet vertical du titre de page. Charte : Helvetica Neue UltraLight 14 pt. */
+  --text-sous-titre-page: 500 16px/22px var(--font-helvetica); /* Sous-titre sous titre-page, bas de casse. Charte : Helvetica Neue Medium 12 pt, lettres espacées. */
+  --text-sous-titre: 400 18px/24px var(--font-din); /* Sous-titres de contenu, en haut de casse, en texte ou bleu-almaviva sur blanc. Repli Arial, comme la charte le prévoit pour la signalétique. */
+  --text-nom: 500 15px/20px var(--font-din); /* Nom d'une personne (cartes de visite, signature mail, fiches praticien). Charte : DIN Medium 11 pt, noir 80 %. */
+  --text-coordonnees: 400 12px/16px var(--font-din); /* Adresses, téléphones, mentions légales. Charte : DIN Regular 6 à 8 pt, noir 80 % ou 100 %. */
+  --text-texte: 400 16px/24px var(--font-helvetica); /* Texte courant en texte (noir 100 %) ou texte-secondaire (noir 80 %) sur blanc ou gris. Charte : Helvetica Neue Roman 12 pt. */
+  --text-texte-fort: 700 16px/24px var(--font-helvetica); /* Mise en avant dans le texte courant (livret d'accueil : Helvetica Neue Bold). */
+  --text-legende: 400 13px/18px var(--font-helvetica); /* Légendes et notes, en texte-secondaire. */
+  --text-gros-titre: 300 48px/56px var(--font-muli); /* Alternative pour les gros titres (affiches, bannières), haut ou bas de casse. Charte : Muli Light. */
+  --text-baseline: 300 20px/28px var(--font-muli); /* La baseline du groupe, en noir-80, uniquement sur fond clair. Charte : Muli Light, noir 80 %, approche 70. */
+  --text-texte-arial: 400 16px/24px var(--font-arial); /* Alternative au texte courant quand Helvetica Neue n'est pas disponible (bureautique, signalétique). */
+  --text-etablissement: 400 24px/28px var(--font-century-gothic); /* Nom d'établissement dans le bloc logo, en bleu-almaviva, haut de casse. Réservé au composant Logo. */
+}
+.titre-intercalaire {
+  font-family: var(--font-helvetica);
+  font-size: 64px;
+  line-height: 72px;
+  font-weight: 200;
+  letter-spacing: 0.16em;
+}
+.titre-page {
+  font-family: var(--font-helvetica);
+  font-size: 36px;
+  line-height: 44px;
+  font-weight: 100;
+  letter-spacing: 0.16em;
+}
+.numero-page {
+  font-family: var(--font-helvetica);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 200;
+  letter-spacing: 0;
+}
+.sous-titre-page {
+  font-family: var(--font-helvetica);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+}
+.sous-titre {
+  font-family: var(--font-din);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+.nom {
+  font-family: var(--font-din);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.coordonnees {
+  font-family: var(--font-din);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.texte {
+  font-family: var(--font-helvetica);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.texte-fort {
+  font-family: var(--font-helvetica);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.legende {
+  font-family: var(--font-helvetica);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.gros-titre {
+  font-family: var(--font-muli);
+  font-size: 48px;
+  line-height: 56px;
+  font-weight: 300;
+  letter-spacing: 0;
+}
+.baseline {
+  font-family: var(--font-muli);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 300;
+  letter-spacing: 0.07em;
+}
+.texte-arial {
+  font-family: var(--font-arial);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.etablissement {
+  font-family: var(--font-century-gothic);
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
