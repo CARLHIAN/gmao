@@ -13,8 +13,9 @@ Next.js 16 (App Router, Cache Components) · Supabase (PostgreSQL) · Vercel · 
 
 1. Installer les dépendances : `npm install`
 2. Copier `.env.example` en `.env.local` et renseigner `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY` (Supabase › Project Settings › API).
-3. Dans Supabase › SQL Editor, exécuter `supabase/migrations/0001_schema.sql` (une fois), puis `supabase/seed.sql`.
-4. Lancer : `npm run dev`, puis ouvrir http://localhost:3000
+3. Dans Supabase › SQL Editor, exécuter dans l'ordre `supabase/migrations/0001_schema.sql` et `0002_droits_service_role.sql` (une fois), puis `supabase/seed.sql`. Rien ne doit être sélectionné dans l'éditeur au moment de cliquer sur Run : sinon, seule la sélection est exécutée.
+4. La clé à utiliser est la **secret key** (`sb_secret_…`, ou l'ancienne `service_role`), et l'URL est celle du projet, sans `/rest/v1/`.
+5. Lancer : `npm run dev`, puis ouvrir http://localhost:3000
 
 `supabase/seed.sql` est rejouable : relancez-le pour remettre les données de démo à zéro.
 

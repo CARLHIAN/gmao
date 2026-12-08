@@ -13,7 +13,8 @@ export function baseConfiguree(): boolean {
 
 export function db(): SupabaseClient {
   if (!client) {
-    const url = process.env.SUPABASE_URL;
+    // Tolère l'URL de l'API REST affichée par le bouton « Connect » de Supabase (…/rest/v1/).
+    const url = process.env.SUPABASE_URL?.trim().replace(/\/rest\/v1\/?$/, "").replace(/\/$/, "");
     const cle = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!url || !cle) {
       throw new Error("Base non configurée : SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont requis.");
