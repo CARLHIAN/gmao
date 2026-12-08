@@ -128,6 +128,19 @@ export function verifierPret(
   return OK;
 }
 
+/**
+ * L'équipement peut-il être prêté, indépendamment de la destination et de la date ?
+ * C'est la règle de prêt elle-même (R1, R2), appliquée avec les droits de la coordination.
+ */
+export function disponibilitePret(eq: SituationEquipement, aujourdhui: DateISO): Verdict {
+  return verifierPret(
+    { role: "coordination", etablissement: null },
+    eq,
+    { destination: "\u0000autre", retour_prevu: "9999-12-31" },
+    aujourdhui,
+  );
+}
+
 // ---------- Retour de prêt ----------
 
 export function verifierRetour(acteur: Acteur, eq: SituationEquipement): Verdict {

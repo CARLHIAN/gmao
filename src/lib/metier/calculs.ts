@@ -45,7 +45,43 @@ export function maintenanceDepassee(
   return { depassee: true, depuis: candidates.sort()[0] };
 }
 
-export type EtatPret = { enRetard: false } | { enRetard: true; jours: number };
+/** Ajoute `jours` jours à une date ISO. */
+export function ajouterJours(d: DateISO, jours: number): DateISO {
+  return new Date(Date.parse(`${d}T12:00:00Z`) + jours * 86_400_000).toISOString().slice(0, 10);
+}
+
+type AvecEcheance = { prochaine_maintenance: DateISO | null; maintenance: MaintenanceDepassee };
+
+/**
+ * Répartit des équipements entre maintenances en retard et maintenances à venir dans les `jours` prochains jours
+ * (aujourd'hui compris), triées par date.
+ */
+export function echeancesMaintenance<T extends AvecEcheance>(
+  equipements: T[],
+  aujourdhui: DateISO,
+  jours: number,
+): { en_retard: T[]; a_venir: T[] } {
+  const limite = ajouterJours(aujourdhui, jours);
+  const en_retard = equipements
+    .filter((e) => e.maintenance.depassee)
+    .sort((a, b) => dateRetard(a).localeCompare(dateRetard(b)));
+  const a_venir = equipements
+    .filter(
+      (e) =>
+        !e.maintenance.depassee &&
+        e.prochaine_maintenance !== null &&
+        e.prochaine_maintenance >= aujourdhui &&
+        e.prochaine_maintenance <= limite,
+    )
+    .sort((a, b) => a.prochaine_maintenance!.localeCompare(b.prochaine_maintenance!));
+  return { en_retard, a_venir };
+}
+
+function dateRetard(e: AvecEcheance): string {
+  return e.maintenance.depassee ? e.maintenance.depuis : "";
+}
+
+export type EtatPret ={ enRetard: false } | { enRetard: true; jours: number };
 
 /** Un prêt ouvert dont la date de retour prévue est passée est « en retard » (règle R2). */
 export function etatPret(retourPrevu: DateISO, retourReel: DateISO | null, aujourdhui: DateISO): EtatPret {

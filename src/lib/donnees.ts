@@ -54,7 +54,9 @@ export type LigneEquipement = {
   etablissement_nom: string;
   localisation: string | null;
   etat: Etat;
+  etat_depuis: string; // date AAAA-MM-JJ du dernier changement d'état
   prochaine_maintenance: string | null;
+  dates_maintenances_a_faire: string[];
   maintenance: MaintenanceDepassee;
   pret: PretOuvert | null;
 };
@@ -81,7 +83,7 @@ function nettoyerRecherche(q: string): string {
 }
 
 const SELECT_LISTE = `
-  id, numero_inventaire, libelle, categorie, marque, modele, numero_serie, localisation, etat, prochaine_maintenance,
+  id, numero_inventaire, libelle, categorie, marque, modele, numero_serie, localisation, etat, etat_depuis, prochaine_maintenance,
   types_equipement!inner(nom),
   etablissements!equipements_etablissement_id_fkey!inner(code, nom),
   maintenances(date_prevue, statut),
@@ -98,6 +100,7 @@ type BrutListe = {
   numero_serie: string;
   localisation: string | null;
   etat: Etat;
+  etat_depuis: string;
   prochaine_maintenance: string | null;
   types_equipement: { nom: string };
   etablissements: { code: string; nom: string };
@@ -126,7 +129,9 @@ function versLigne(b: BrutListe, aujourdhui: string): LigneEquipement {
     etablissement_nom: b.etablissements.nom,
     localisation: b.localisation,
     etat: b.etat,
+    etat_depuis: aujourdhuiParis(new Date(b.etat_depuis)),
     prochaine_maintenance: b.prochaine_maintenance,
+    dates_maintenances_a_faire: b.maintenances.filter((m) => m.statut === "a_faire").map((m) => m.date_prevue),
     maintenance:
       b.etat === "reforme"
         ? { depassee: false }

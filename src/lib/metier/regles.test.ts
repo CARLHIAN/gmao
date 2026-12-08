@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  disponibilitePret,
   verifierChangementEtat,
   verifierPret,
   verifierRemiseEnStock,
@@ -180,5 +181,16 @@ describe("R11 — remise en stock", () => {
   });
   it("un responsable de bloc ne remet pas en stock", () => {
     expect(code(verifierRemiseEnStock(respBlocHPMB, endoscope()))).toBe("R8");
+  });
+});
+
+describe("disponibilité au prêt (utilisée par l'outil MCP « equipements »)", () => {
+  it("un endoscope actif, à jour et non prêté est disponible", () => {
+    expect(code(disponibilitePret(endoscope(), AUJ))).toBe("OK");
+  });
+  it("donne la raison quand il ne l'est pas", () => {
+    expect(message(disponibilitePret(endoscope({ etat: "en_panne", etat_depuis: "2026-12-02" }), AUJ))).toContain("en panne depuis le 02/12/2026");
+    expect(code(disponibilitePret(endoscope({ pret_ouvert: { destination: "HPVY", retour_prevu: "2026-12-12" } }), AUJ))).toBe("R2");
+    expect(code(disponibilitePret(endoscope({ prochaine_maintenance: "2026-12-01" }), AUJ))).toBe("R1");
   });
 });

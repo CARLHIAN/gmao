@@ -61,7 +61,8 @@ export async function trouverEtablissement(saisie: string): Promise<Etablissemen
   const { data, error } = await db().from("etablissements").select("id, code, nom");
   if (error) throw new Error(`Lecture des établissements impossible : ${error.message}`);
   const tous = (data ?? []) as Etablissement[];
-  const norm = (x: string) => x.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  const norm = (x: string) =>
+    x.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   return (
     tous.find((e) => e.code.toLowerCase() === s.toLowerCase()) ??
     tous.find((e) => norm(e.nom).includes(norm(s))) ??

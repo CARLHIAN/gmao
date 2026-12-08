@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aujourdhuiParis, etatPret, formatDate, joursEntre, maintenanceDepassee } from "./calculs";
+import { aujourdhuiParis, echeancesMaintenance, etatPret, formatDate, joursEntre, maintenanceDepassee } from "./calculs";
 
 describe("aujourdhuiParis", () => {
   it("donne la date de Paris, pas celle d'UTC", () => {
@@ -58,5 +58,36 @@ describe("prêt en retard (R2)", () => {
 
   it("un prêt rendu n'est jamais en retard", () => {
     expect(etatPret("2026-12-05", "2026-12-07", auj)).toEqual({ enRetard: false });
+  });
+});
+
+describe("échéances de maintenance", () => {
+  const auj = "2026-12-08";
+  const eq = (n: string, pm: string | null, depuis?: string) => ({
+    n,
+    prochaine_maintenance: pm,
+    maintenance: depuis ? ({ depassee: true, depuis } as const) : ({ depassee: false } as const),
+  });
+
+  it("sépare les maintenances en retard de celles à venir dans le délai, triées par date", () => {
+    const r = echeancesMaintenance(
+      [
+        eq("a", "2026-12-20"),
+        eq("b", "2026-11-30", "2026-11-30"),
+        eq("c", "2026-12-08"),
+        eq("d", "2027-03-01"),
+        eq("e", "2026-12-05", "2026-12-05"),
+        eq("f", null),
+      ],
+      auj,
+      15,
+    );
+    expect(r.en_retard.map((e) => e.n)).toEqual(["b", "e"]);
+    expect(r.a_venir.map((e) => e.n)).toEqual(["c", "a"]);
+  });
+
+  it("inclut le dernier jour du délai", () => {
+    expect(echeancesMaintenance([eq("a", "2026-12-23")], auj, 15).a_venir).toHaveLength(1);
+    expect(echeancesMaintenance([eq("a", "2026-12-24")], auj, 15).a_venir).toHaveLength(0);
   });
 });
