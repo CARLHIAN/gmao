@@ -79,7 +79,7 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/maintenance
           if (!l.maintenance.depassee) return null;
           const j = joursEntre(l.maintenance.depuis, aujourdhui);
           return (
-            <span className="texte-alerte">
+            <span className="texte-alerte echeance-texte">
               {formatDate(l.maintenance.depuis)} · {j} jour{j > 1 ? "s" : ""} de retard
             </span>
           );
@@ -89,7 +89,7 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/maintenance
         titre="En cours"
         vide="Aucun équipement en maintenance."
         lignes={en_cours}
-        echeance={(l) => <span className="texte-discret">en maintenance depuis le {formatDate(l.etat_depuis)}</span>}
+        echeance={(l) => <span className="echeance-texte">en maintenance depuis le {formatDate(l.etat_depuis)}</span>}
       />
       <Section
         titre={`À venir dans les ${jours} jours`}
@@ -129,7 +129,16 @@ function Section({
         <p className="texte-discret">{vide}</p>
       ) : (
         <div className="tableau-defilant">
-          <table className="tableau tableau-liste">
+          {/* Mêmes largeurs de colonnes pour les trois sections : les tableaux s'alignent les uns sous les autres. */}
+          <table className="tableau tableau-liste tableau-maintenances">
+            <colgroup>
+              <col className="col-numero" />
+              <col className="col-libelle" />
+              <col className="col-marque" />
+              <col className="col-etab" />
+              <col className="col-etat" />
+              <col className="col-echeance" />
+            </colgroup>
             <thead>
               <tr>
                 <th scope="col">N° d&apos;inventaire</th>

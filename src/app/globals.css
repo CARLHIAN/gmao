@@ -1197,3 +1197,31 @@ input:focus-visible {
   white-space: nowrap;
   text-align: center;
 }
+
+/* Page Maintenances : les trois tableaux partagent les mêmes largeurs de colonnes. */
+[data-visuel="nouveau"] .tableau-maintenances {
+  table-layout: fixed;
+}
+
+[data-visuel="nouveau"] .tableau-maintenances .col-numero { width: 11%; }
+[data-visuel="nouveau"] .tableau-maintenances .col-libelle { width: 20%; }
+[data-visuel="nouveau"] .tableau-maintenances .col-marque { width: 18%; }
+[data-visuel="nouveau"] .tableau-maintenances .col-etab { width: 11%; }
+/* État : largeur de l'étiquette (11,5 em) plus les marges de cellule. */
+[data-visuel="nouveau"] .tableau-maintenances .col-etat { width: calc(11.5 * 12px + 2 * var(--espace-4) + 2px); }
+[data-visuel="nouveau"] .tableau-maintenances .col-echeance { width: auto; }
+
+[data-visuel="nouveau"] .tableau-maintenances td:not(.col-libre) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Même police dans les trois tableaux : l'échéance garde sa couleur d'alerte, sans changer de graisse ni de teinte de texte. */
+[data-visuel="nouveau"] .tableau-maintenances .echeance-texte,
+[data-visuel="nouveau"] .tableau-maintenances td .texte-alerte {
+  font-weight: 400;
+}
+
+[data-visuel="nouveau"] .tableau-maintenances .echeance-texte:not(.texte-alerte) {
+  color: var(--texte);
+}
