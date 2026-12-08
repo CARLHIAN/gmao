@@ -1,10 +1,155 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { TextePret, TexteMaintenance } from "@/components/Alertes";
+import { EtiquetteEtat } from "@/components/Etiquette";
 import { TitrePage } from "@/components/TitrePage";
+import { lireFiltres, listerEquipements, referentiels } from "@/lib/donnees";
+import { ETATS, LIBELLES_ETAT } from "@/lib/referentiels";
+import { baseConfiguree } from "@/lib/supabase";
 
-export default function Page() {
+export default function PageEquipements({ searchParams }: PageProps<"/equipements">) {
   return (
     <>
-      <TitrePage titre="Équipements" />
-      <p>La liste filtrable et les fiches arrivent au lot 1.</p>
+      <TitrePage titre="Équipements" sousTitre="Le parc de tous les établissements, filtrable par type, établissement et état" />
+      <Suspense fallback={<p>Lecture des équipements…</p>}>
+        <Liste searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}
+
+async function Liste({ searchParams }: { searchParams: PageProps<"/equipements">["searchParams"] }) {
+  const filtres = lireFiltres(await searchParams);
+  if (!baseConfiguree()) return <p className="message-erreur">Base non configurée.</p>;
+
+  const [{ etablissements, types }, lignes] = await Promise.all([referentiels(), listerEquipements(filtres)]);
+  const filtreActif = Boolean(filtres.type || filtres.etablissement || filtres.etat || filtres.q || filtres.reformes);
+
+  return (
+    <>
+      <form method="get" className="filtres" role="search" aria-label="Filtrer les équipements">
+        <div className="am-champ">
+          <label className="am-champ-label" htmlFor="f-q">
+            Rechercher
+          </label>
+          <input
+            id="f-q"
+            name="q"
+            type="search"
+            className="am-champ-input"
+            defaultValue={filtres.q}
+            aria-describedby="f-q-aide"
+          />
+          <p id="f-q-aide" className="am-champ-msg">
+            Libellé, marque, modèle, n° de série ou d&apos;inventaire
+          </p>
+        </div>
+        <div className="am-champ">
+          <label className="am-champ-label" htmlFor="f-type">
+            Type
+          </label>
+          <select id="f-type" name="type" className="am-champ-input" defaultValue={filtres.type ?? ""}>
+            <option value="">Tous</option>
+            {types.map((t) => (
+              <option key={t.id} value={t.nom}>
+                {t.nom}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="am-champ">
+          <label className="am-champ-label" htmlFor="f-etab">
+            Établissement
+          </label>
+          <select id="f-etab" name="etablissement" className="am-champ-input" defaultValue={filtres.etablissement ?? ""}>
+            <option value="">Tous</option>
+            {etablissements.map((e) => (
+              <option key={e.id} value={e.code}>
+                {e.code} · {e.nom}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="am-champ">
+          <label className="am-champ-label" htmlFor="f-etat">
+            État
+          </label>
+          <select id="f-etat" name="etat" className="am-champ-input" defaultValue={filtres.etat ?? ""}>
+            <option value="">Tous sauf réformés</option>
+            {ETATS.map((e) => (
+              <option key={e} value={e}>
+                {LIBELLES_ETAT[e]}
+              </option>
+            ))}
+          </select>
+        </div>
+        <label className="case" htmlFor="f-reformes">
+          <input id="f-reformes" type="checkbox" name="reformes" value="1" defaultChecked={filtres.reformes} />
+          Inclure les réformés
+        </label>
+        <div className="filtres-actions">
+          <button type="submit" className="am-btn am-btn-principal">
+            Filtrer
+          </button>
+          {filtreActif && (
+            <Link href="/equipements" className="am-btn am-btn-discret">
+              Réinitialiser
+            </Link>
+          )}
+        </div>
+      </form>
+
+      <p className="compteur" aria-live="polite">
+        {lignes.length} équipement{lignes.length > 1 ? "s" : ""}
+      </p>
+
+      {lignes.length === 0 ? (
+        <p>Aucun équipement ne correspond à ces filtres.</p>
+      ) : (
+        <div className="tableau-defilant">
+          <table className="tableau">
+            <thead>
+              <tr>
+                <th scope="col">N° d&apos;inventaire</th>
+                <th scope="col">Libellé</th>
+                <th scope="col">Marque et modèle</th>
+                <th scope="col">Établissement</th>
+                <th scope="col">État</th>
+                <th scope="col">Prêt</th>
+                <th scope="col">Prochaine maintenance</th>
+              </tr>
+            </thead>
+            <tbody>
+              {lignes.map((l) => (
+                <tr key={l.id}>
+                  <td>
+                    <Link href={`/equipements/${l.numero_inventaire}`} className="lien-fort">
+                      {l.numero_inventaire}
+                    </Link>
+                  </td>
+                  <td>
+                    {l.libelle}
+                    <span className="texte-discret ligne-sous">{l.type}</span>
+                  </td>
+                  <td>
+                    {l.marque} {l.modele}
+                  </td>
+                  <td title={l.etablissement_nom}>{l.etablissement}</td>
+                  <td>
+                    <EtiquetteEtat etat={l.etat} />
+                  </td>
+                  <td>
+                    <TextePret pret={l.pret} />
+                  </td>
+                  <td>
+                    <TexteMaintenance eq={l} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </>
   );
 }

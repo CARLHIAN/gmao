@@ -1,0 +1,321 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { TexteMaintenance } from "@/components/Alertes";
+import { Etiquette, EtiquetteEtat } from "@/components/Etiquette";
+import { lireFiche, type Fiche } from "@/lib/donnees";
+import { formatDate } from "@/lib/metier/calculs";
+import {
+  LIBELLES_ACTION,
+  LIBELLES_RESULTAT,
+  LIBELLES_STATUT_MAINTENANCE,
+  LIBELLES_TYPE_MAINTENANCE,
+  libelleValeur,
+} from "@/lib/referentiels";
+import { baseConfiguree } from "@/lib/supabase";
+
+const ONGLETS = [
+  { id: "general", libelle: "Général" },
+  { id: "maintenances", libelle: "Maintenances" },
+  { id: "prets", libelle: "Prêts" },
+  { id: "historique", libelle: "Historique" },
+] as const;
+type Onglet = (typeof ONGLETS)[number]["id"];
+
+export default function PageFiche({ params, searchParams }: PageProps<"/equipements/[numero]">) {
+  return (
+    <>
+      <nav className="fil-ariane" aria-label="Fil d'Ariane">
+        <Link href="/equipements">Équipements</Link> › Fiche
+      </nav>
+      <Suspense fallback={<p>Lecture de la fiche…</p>}>
+        <ContenuFiche params={params} searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}
+
+async function ContenuFiche({
+  params,
+  searchParams,
+}: Pick<PageProps<"/equipements/[numero]">, "params" | "searchParams">) {
+  const [{ numero }, sp] = await Promise.all([params, searchParams]);
+  if (!baseConfiguree()) return <p className="message-erreur">Base non configurée.</p>;
+
+  const fiche = await lireFiche(decodeURIComponent(numero));
+  if (!fiche) notFound();
+
+  const demande = Array.isArray(sp.onglet) ? sp.onglet[0] : sp.onglet;
+  const onglet: Onglet = ONGLETS.some((o) => o.id === demande) ? (demande as Onglet) : "general";
+  const comptes: Partial<Record<Onglet, number>> = {
+    maintenances: fiche.maintenances.length,
+    prets: fiche.prets.length,
+    historique: fiche.historique.length,
+  };
+  const base = `/equipements/${fiche.numero_inventaire}`;
+
+  return (
+    <>
+      <section className="fiche-entete" aria-labelledby="titre-fiche">
+        <h1 id="titre-fiche">
+          {fiche.marque} {fiche.modele} · {fiche.libelle} <span className="fiche-numero">{fiche.numero_inventaire}</span>
+        </h1>
+        <div className="fiche-etiquettes">
+          <Etiquette>{fiche.type}</Etiquette>
+          <EtiquetteEtat etat={fiche.etat} />
+        </div>
+        <ul className="fiche-meta">
+          <li>
+            {fiche.etablissement} · {fiche.etablissement_nom}
+            {fiche.localisation && <> › {fiche.localisation}</>}
+          </li>
+          <li>N° de série {fiche.numero_serie}</li>
+          {fiche.mise_en_service && <li>En service depuis le {formatDate(fiche.mise_en_service)}</li>}
+        </ul>
+      </section>
+
+      <Bandeaux fiche={fiche} />
+
+      <nav className="onglets" aria-label="Sections de la fiche">
+        {ONGLETS.map((o) => (
+          <Link
+            key={o.id}
+            href={o.id === "general" ? base : `${base}?onglet=${o.id}`}
+            className="onglet"
+            aria-current={o.id === onglet ? "page" : undefined}
+            scroll={false}
+          >
+            {o.libelle}
+            {comptes[o.id] !== undefined && <span className="compte-onglet">{comptes[o.id]}</span>}
+          </Link>
+        ))}
+      </nav>
+
+      {onglet === "general" && <OngletGeneral fiche={fiche} />}
+      {onglet === "maintenances" && <OngletMaintenances fiche={fiche} />}
+      {onglet === "prets" && <OngletPrets fiche={fiche} />}
+      {onglet === "historique" && <OngletHistorique fiche={fiche} />}
+    </>
+  );
+}
+
+/** Bandeaux rouges : maintenance dépassée, prêt en retard (comme dans la GMAO actuelle). */
+function Bandeaux({ fiche }: { fiche: Fiche }) {
+  const ouvertes = fiche.maintenances.filter((m) => m.statut !== "faite").length;
+  return (
+    <>
+      {fiche.maintenance.depassee && (
+        <div className="bandeau-alerte" role="status">
+          <p>
+            <strong>Maintenance dépassée</strong> depuis le {formatDate(fiche.maintenance.depuis)}
+            {ouvertes > 0 && (
+              <>
+                {" "}
+                · {ouvertes} maintenance{ouvertes > 1 ? "s" : ""} ouverte{ouvertes > 1 ? "s" : ""}
+              </>
+            )}
+            . Cet équipement ne peut pas être prêté.
+          </p>
+        </div>
+      )}
+      {fiche.pret?.etat.enRetard && (
+        <div className="bandeau-alerte" role="status">
+          <p>
+            <strong>Prêt en retard</strong> de {fiche.pret.etat.jours} jour{fiche.pret.etat.jours > 1 ? "s" : ""} : prêté à{" "}
+            {fiche.pret.destination}, retour prévu le {formatDate(fiche.pret.retour_prevu)}.
+          </p>
+        </div>
+      )}
+    </>
+  );
+}
+
+function OngletGeneral({ fiche }: { fiche: Fiche }) {
+  return (
+    <dl className="grille-infos">
+      <div>
+        <dt>Libellé</dt>
+        <dd>{fiche.libelle}</dd>
+      </div>
+      <div>
+        <dt>Type</dt>
+        <dd>
+          {fiche.type}
+          {fiche.categorie && <> · {fiche.categorie}</>}
+        </dd>
+      </div>
+      <div>
+        <dt>Marque et modèle</dt>
+        <dd>
+          {fiche.marque} {fiche.modele}
+        </dd>
+      </div>
+      <div>
+        <dt>N° d&apos;inventaire</dt>
+        <dd>{fiche.numero_inventaire}</dd>
+      </div>
+      <div>
+        <dt>N° de série</dt>
+        <dd>{fiche.numero_serie}</dd>
+      </div>
+      <div>
+        <dt>Établissement de rattachement</dt>
+        <dd>
+          {fiche.etablissement} · {fiche.etablissement_nom}
+        </dd>
+      </div>
+      <div>
+        <dt>Localisation</dt>
+        <dd>{fiche.localisation ?? "—"}</dd>
+      </div>
+      <div>
+        <dt>État</dt>
+        <dd>
+          <EtiquetteEtat etat={fiche.etat} />
+        </dd>
+      </div>
+      <div>
+        <dt>Prêt en cours</dt>
+        <dd>
+          {fiche.pret
+            ? `Prêté à ${fiche.pret.destination}${fiche.pret.destination_service ? ` (${fiche.pret.destination_service})` : ""} jusqu'au ${formatDate(fiche.pret.retour_prevu)}`
+            : "Aucun"}
+        </dd>
+      </div>
+      <div>
+        <dt>Prochaine maintenance</dt>
+        <dd>
+          <TexteMaintenance eq={fiche} />
+        </dd>
+      </div>
+      <div>
+        <dt>Périodicité</dt>
+        <dd>{fiche.periodicite_jours ? `Tous les ${fiche.periodicite_jours} jours` : "—"}</dd>
+      </div>
+      <div>
+        <dt>Mise en service</dt>
+        <dd>{formatDate(fiche.mise_en_service)}</dd>
+      </div>
+      {fiche.notes && (
+        <div>
+          <dt>Notes</dt>
+          <dd>{fiche.notes}</dd>
+        </div>
+      )}
+    </dl>
+  );
+}
+
+function OngletMaintenances({ fiche }: { fiche: Fiche }) {
+  if (fiche.maintenances.length === 0) return <p>Aucune maintenance enregistrée.</p>;
+  return (
+    <div className="tableau-defilant">
+      <table className="tableau">
+        <thead>
+          <tr>
+            <th scope="col">Type</th>
+            <th scope="col">Statut</th>
+            <th scope="col">Date prévue</th>
+            <th scope="col">Réalisée le</th>
+            <th scope="col">Résultat</th>
+            <th scope="col">Commentaire</th>
+          </tr>
+        </thead>
+        <tbody>
+          {fiche.maintenances.map((m) => (
+            <tr key={m.id}>
+              <td>{LIBELLES_TYPE_MAINTENANCE[m.type]}</td>
+              <td>
+                <Etiquette ton={m.statut === "faite" ? "neutre" : "orange"}>{LIBELLES_STATUT_MAINTENANCE[m.statut]}</Etiquette>
+              </td>
+              <td>{formatDate(m.date_prevue)}</td>
+              <td>{formatDate(m.date_realisation)}</td>
+              <td className={m.resultat === "non_conforme" ? "texte-alerte" : undefined}>
+                {m.resultat ? LIBELLES_RESULTAT[m.resultat] : "—"}
+              </td>
+              <td>{m.commentaire ?? ""}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function OngletPrets({ fiche }: { fiche: Fiche }) {
+  if (fiche.prets.length === 0) return <p>Cet équipement n&apos;a jamais été prêté.</p>;
+  return (
+    <div className="tableau-defilant">
+      <table className="tableau">
+        <thead>
+          <tr>
+            <th scope="col">De</th>
+            <th scope="col">Vers</th>
+            <th scope="col">Début</th>
+            <th scope="col">Retour prévu</th>
+            <th scope="col">Retour réel</th>
+            <th scope="col">Situation</th>
+          </tr>
+        </thead>
+        <tbody>
+          {fiche.prets.map((p) => (
+            <tr key={p.id}>
+              <td>{p.origine}</td>
+              <td>
+                {p.destination}
+                {p.destination_service && <span className="texte-discret ligne-sous">{p.destination_service}</span>}
+              </td>
+              <td>{formatDate(p.debut)}</td>
+              <td>{formatDate(p.retour_prevu)}</td>
+              <td>{formatDate(p.retour_reel)}</td>
+              <td>
+                {p.retour_reel ? (
+                  <Etiquette>Rendu</Etiquette>
+                ) : p.etat.enRetard ? (
+                  <span className="texte-alerte">En retard de {p.etat.jours} j</span>
+                ) : (
+                  <Etiquette ton="bleu">En cours</Etiquette>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const formatQuand = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  dateStyle: "short",
+  timeStyle: "short",
+});
+
+function OngletHistorique({ fiche }: { fiche: Fiche }) {
+  return (
+    <div className="tableau-defilant">
+      <table className="tableau">
+        <thead>
+          <tr>
+            <th scope="col">Quand</th>
+            <th scope="col">Qui</th>
+            <th scope="col">Action</th>
+            <th scope="col">Changement</th>
+            <th scope="col">Détail</th>
+          </tr>
+        </thead>
+        <tbody>
+          {fiche.historique.map((h) => (
+            <tr key={h.id}>
+              <td className="lien-fort">{formatQuand.format(new Date(h.quand))}</td>
+              <td>{h.utilisateur}</td>
+              <td>{LIBELLES_ACTION[h.action] ?? h.action}</td>
+              <td>{h.ancien || h.nouveau ? `${libelleValeur(h.ancien) || "—"} → ${libelleValeur(h.nouveau)}` : ""}</td>
+              <td>{h.detail ?? ""}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
