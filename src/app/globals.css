@@ -1325,3 +1325,30 @@ input:focus-visible {
   font-size: 15px;
   color: var(--texte);
 }
+
+/* Étiquette « bleu contour » (ex. maintenance en cours) : fond blanc, filet et texte bleus. */
+.am-etiquette-bleu-contour {
+  background: var(--surface);
+  color: var(--bleu-almaviva);
+  outline: var(--trait-filet) solid var(--bleu-almaviva);
+  outline-offset: -1px;
+}
+
+/* Changement d'historique : ancienne valeur → nouvelle valeur, sur une ligne. */
+.changement {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
+  white-space: nowrap;
+}
+
+.changement-fleche {
+  font-weight: 700;
+  color: var(--texte-secondaire);
+}
+
+/* Nouveau visuel : les étiquettes neutres gardent un filet pour rester visibles sur les lignes grisées. */
+[data-visuel="nouveau"] .am-etiquette-neutre {
+  outline: var(--trait-filet) solid var(--filet);
+  outline-offset: -1px;
+}

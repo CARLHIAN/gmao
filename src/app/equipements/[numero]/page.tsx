@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { TexteMaintenance } from "@/components/Alertes";
-import { Etiquette, EtiquetteEtat } from "@/components/Etiquette";
+import { Etiquette, EtiquetteEtat, EtiquetteValeur } from "@/components/Etiquette";
 import { PanneauActions } from "@/components/PanneauActions";
 import { lireFiche, referentiels, type Fiche } from "@/lib/donnees";
 import { aujourdhuiParis, formatDate } from "@/lib/metier/calculs";
@@ -14,7 +14,6 @@ import {
   TON_STATUT_MAINTENANCE,
   LIBELLES_STATUT_MAINTENANCE,
   LIBELLES_TYPE_MAINTENANCE,
-  libelleValeur,
 } from "@/lib/referentiels";
 import { baseConfiguree } from "@/lib/supabase";
 
@@ -331,7 +330,21 @@ function OngletHistorique({ fiche }: { fiche: Fiche }) {
               <td className="lien-fort">{formatQuand.format(new Date(h.quand))}</td>
               <td>{h.utilisateur}</td>
               <td>{LIBELLES_ACTION[h.action] ?? h.action}</td>
-              <td>{h.ancien || h.nouveau ? `${libelleValeur(h.ancien) || "—"} → ${libelleValeur(h.nouveau)}` : ""}</td>
+              <td>
+                {(h.ancien || h.nouveau) && (
+                  <span className="changement">
+                    {h.ancien && (
+                      <>
+                        <EtiquetteValeur valeur={h.ancien} />
+                        <span className="changement-fleche" aria-label="devient">
+                          →
+                        </span>
+                      </>
+                    )}
+                    <EtiquetteValeur valeur={h.nouveau} />
+                  </span>
+                )}
+              </td>
               <td>{h.detail ?? ""}</td>
             </tr>
           ))}

@@ -39,14 +39,14 @@ export const LIBELLES_RESULTAT: Record<string, string> = {
   non_conforme: "Non conforme",
 };
 
-/** Tons d'étiquette, même logique que TON_ETAT : orange = à traiter, bleu = en ordre ou en cours, neutre = clos. */
-export const TON_STATUT_MAINTENANCE: Record<string, "bleu" | "orange" | "neutre"> = {
+/** Tons d'étiquette : orange = à traiter, bleu contour = en cours, bleu plein = fait ou conforme. */
+export const TON_STATUT_MAINTENANCE: Record<string, "bleu" | "bleu-contour" | "orange"> = {
   a_faire: "orange",
-  en_cours: "bleu",
-  faite: "neutre",
+  en_cours: "bleu-contour",
+  faite: "bleu",
 };
 
-export const TON_RESULTAT: Record<string, "bleu" | "orange" | "neutre"> = {
+export const TON_RESULTAT: Record<string, "bleu" | "orange"> = {
   conforme: "bleu",
   non_conforme: "orange",
 };
@@ -61,9 +61,3 @@ export const LIBELLES_ACTION: Record<string, string> = {
   maintenance_ouverte: "Maintenance ouverte",
   maintenance_close: "Maintenance close",
 };
-
-/** Libellé lisible d'une valeur d'historique (un état, ou un code d'établissement laissé tel quel). */
-export function libelleValeur(v: string | null): string {
-  if (!v) return "";
-  return (LIBELLES_ETAT as Record<string, string>)[v] ?? v;
-}
